@@ -176,10 +176,15 @@ const PI=Math.PI;
 const RES=[
  {n:'Orangeerz',c:'#ff9a3c',k:0},{n:'Blaukristall',c:'#4fc3ff',k:1},{n:'Smaragd',c:'#3ee08a',k:2},
  {n:'Amethyst',c:'#b47cff',k:1},{n:'Rubin',c:'#ff4f7b',k:2},{n:'Goldader',c:'#ffd23c',k:0},
- {n:'Plasmaquarz',c:'#5ff0ff',k:1},{n:'Sternenstahl',c:'#c8d4ff',k:0},{n:'Voidit',c:'#4ee6d0',c2:'#ffcf4a',k:2},{n:'Quantenkern',c:'#ff7af5',k:1}];
-const MP=Array.from({length:10},(_,i)=>{const d=240+i*118,a=-.9+i*2.35;return[Math.round(Math.cos(a)*d),Math.round(Math.sin(a)*d*.9)]});
-const VAL=[1,3,8,20,50,130,330,850,2200,5600];
-const UNL=[0,120,720,4300,26000,155000,930000,5.6e6,3.4e7,2e8];
+ {n:'Plasmaquarz',c:'#5ff0ff',k:1},{n:'Sternenstahl',c:'#c8d4ff',k:0},{n:'Voidit',c:'#4ee6d0',c2:'#ffcf4a',k:2},{n:'Quantenkern',c:'#ff7af5',k:1},
+ /* ab Planet Cyra (Minen 11–15) */
+ {n:'Nebelperle',c:'#9fd8ff',k:2},{n:'Sonnenglas',c:'#ffb347',k:1},{n:'Kometeneis',c:'#bff6ff',k:1},{n:'Magmakern',c:'#ff5a2c',k:0},{n:'Polarlicht',c:'#7dffb5',k:1},
+ /* ab Planet Vexa (Minen 16–20) */
+ {n:'Dunkelmaterie',c:'#6a4cff',k:2},{n:'Sternenstaub',c:'#ffe9a8',k:0},{n:'Chronit',c:'#44e0ff',k:2},{n:'Singularit',c:'#d36bff',k:1},{n:'Urkristall',c:'#f4f4ff',k:1}];
+const MMAX=20;
+const MP=Array.from({length:MMAX},(_,i)=>{const d=240+i*118,a=-.9+i*2.35;return[Math.round(Math.cos(a)*d),Math.round(Math.sin(a)*d*.9)]});
+const VAL=[1,3,8,20,50,130,330,850,2200,5600,14000,36000,92000,235000,6e5,1.5e6,3.9e6,1e7,2.6e7,6.6e7];
+const UNL=[0,120,720,4300,26000,155000,930000,5.6e6,3.4e7,2e8,1.2e9,7.2e9,4.3e10,2.6e11,1.55e12,9.3e12,5.6e13,3.4e14,2e15,1.2e16];
 const UPS=[
  {k:'c',n:'Kapazität',base:30,g:1.6,c:'#4fc3ff',svg:'<svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4z" fill="#4fc3ff"/><path d="M3 7l9 4 9-4M12 11v10" stroke="#0d3a5a" stroke-width="1.6" fill="none"/></svg>'},
  {k:'v',n:'Speed',base:40,g:1.65,c:'#ffd23c',svg:'<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="#ffd23c"/></svg>'},
@@ -190,13 +195,15 @@ const ROCKET='<svg viewBox="0 0 24 24"><path d="M12 2c3 2.5 4.5 6 4.5 10v4h-9v-4
 
 /* ---------- Spielstand ---------- */
 const KEY='astroMiner.v1';
-const freshMines=()=>MP.map((_,i)=>({u:i?0:1,l:1,c:1,v:1,f:1,s:0}));
+/* Planeten: vorerst 3 (Leonis, Cyra, Vexa). Jeder neue Planet: +5 Minen, alles kostet ×3 */
+const PMAX=3,nMines=p=>10+5*Math.min(p,PMAX-1),cm=()=>3**(S?S.p:0);
+const freshMines=(n=10)=>Array.from({length:n},(_,i)=>({u:i?0:1,l:1,c:1,v:1,f:1,s:0}));
 const fresh=()=>({coins:0,gems:5,tot:0,sel:0,mines:freshMines(),t:Date.now(),boost:0,hint:0,p:0,b:{p:0,o:0},st:{u:0,met:0},ach:{},dl:{d:'',s:0},snd:1,vib:1});
 let S=fresh();
-try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.mines&&d.mines.length===10)S=Object.assign(fresh(),d)}catch(e){}
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.mines&&d.mines.length>=10)S=Object.assign(fresh(),d)}catch(e){}
 /* alter Spielstand: globale Upgrades auf jede freigeschaltete Mine übertragen */
 if(S.up){const u=S.up;S.mines.forEach(m=>{if(m.u){m.c=m.c||u.cap||1;m.v=m.v||u.spd||1;m.l=Math.max(m.l||1,u.pow||1)}});delete S.up}
-function migrate(){S.mines.forEach(m=>{m.c=m.c||1;m.v=m.v||1;m.l=m.l||1;m.f=m.f||1});if(!S.mines[S.sel]||!S.mines[S.sel].u)S.sel=0;
+function migrate(){S.p=S.p||0;while(S.mines.length<nMines(S.p))S.mines.push({u:0,l:1,c:1,v:1,f:1,s:0});S.mines.forEach(m=>{m.c=m.c||1;m.v=m.v||1;m.l=m.l||1;m.f=m.f||1});if(!S.mines[S.sel]||!S.mines[S.sel].u)S.sel=0;
  S.b=S.b||{p:0,o:0};S.st=S.st||{u:0,met:0};S.ach=S.ach||{};S.dl=S.dl||{d:'',s:0};S.p=S.p||0;if(S.snd===undefined)S.snd=1;if(S.vib===undefined)S.vib=1}
 migrate();
 const save=()=>{S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -207,13 +214,14 @@ const cap=i=>Math.round(10*1.35**(S.mines[i].c-1));
 const spd=(i,b=boosted())=>90*1.12**(S.mines[i].v-1)*(b?2:1);
 const rate=(i,b=boosted())=>1.25**(S.mines[i].l-1)*(b?2:1);
 const stockMax=i=>cap(i)*6;
-const upCost=(u,i)=>Math.round(u.base*u.g**(S.mines[i][u.k]-1)*VAL[i]);
+const upCost=(u,i)=>Math.round(u.base*u.g**(S.mines[i][u.k]-1)*VAL[i]*cm());
+const unl=i=>UNL[i]*cm();
 const nextLocked=()=>S.mines.findIndex(m=>!m.u);
 /* Flotte: bis zu 3 Raumschiffe pro Mine */
-const FMAX=3,fleetCost=i=>Math.round(VAL[i]*600*8**(S.mines[i].f-1));
+const FMAX=3,fleetCost=i=>Math.round(VAL[i]*600*8**(S.mines[i].f-1)*cm());
 /* Lager-Upgrades: Verkaufspreis (+10 %/Lv) und Offline-Limit (+2 h/Lv, max 24 h) */
-const BUPS=[{k:'p',n:'Verkaufspreis',d:'+10 % Münzen pro Lieferung',max:99,cost:l=>Math.round(500*3.2**l),val:l=>'×'+(1+.1*l).toFixed(1).replace('.',',')},
- {k:'o',n:'Offline-Limit',d:'Minen arbeiten länger ohne dich',max:8,cost:l=>Math.round(2000*4.5**l),val:l=>(8+2*l)+' h'}];
+const BUPS=[{k:'p',n:'Verkaufspreis',d:'+10 % Münzen pro Lieferung',max:99,cost:l=>Math.round(500*3.2**l*cm()),val:l=>'×'+(1+.1*l).toFixed(1).replace('.',',')},
+ {k:'o',n:'Offline-Limit',d:'Minen arbeiten länger ohne dich',max:8,cost:l=>Math.round(2000*4.5**l*cm()),val:l=>(8+2*l)+' h'}];
 /* Planeten (Prestige): jeder neue Planet ×1,5 auf alle Einnahmen */
 const PNAMES=['Leonis','Cyra','Vexa','Noria','Ombra','Halix','Zephra','Kalos'];
 const pname=p=>PNAMES[p%PNAMES.length]+(p>=PNAMES.length?' '+(Math.floor(p/PNAMES.length)+1):'');
@@ -231,7 +239,9 @@ const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&2
 
 /* ---------- Geometrie ---------- */
 let W=0,H=0,dpr=1,topH=60,botH=170,vc=0;
-const PR=1460,CR=1280;
+/* Planetengröße wächst mit der Minenzahl */
+const mdist=n=>240+(n-1)*118;let PR=1460,CR=1280;
+function setWorldSize(){const md=mdist(S.mines.length);PR=md+160;CR=md-20;if(W)buildWorld()}
 const BASE_PADS=[[-77,-9],[77,-9],[1,34]];
 const mpos=i=>({x:MP[i][0],y:MP[i][1]});
 function docks(i){const m=mpos(i),d=Math.hypot(m.x,m.y),ux=m.x/d,uy=m.y/d;
@@ -243,7 +253,8 @@ function income(b){let t=0;S.mines.forEach((m,i)=>{if(!m.u)return;t+=Math.min(ra
 /* ---------- Welt-Deko ---------- */
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const DEC=[];
-for(let n=0;n<1500;n++){const rr0=Math.sqrt(rnd())*(PR-150),aa=rnd()*PI*2,x=Math.cos(aa)*rr0,y=Math.sin(aa)*rr0,type=n<200?3:n<550?0:n<1250?1:2,
+const DR=mdist(MMAX)+10;
+for(let n=0;n<4600;n++){const rr0=Math.sqrt(rnd())*DR,aa=rnd()*PI*2,x=Math.cos(aa)*rr0,y=Math.sin(aa)*rr0,type=n<600?3:n<1650?0:n<3800?1:2,
  r=type===3?60+rnd()*80:type===0?10+rnd()*22:type===1?2+rnd()*5:3+rnd()*3;
  if(type!==3){if(Math.hypot(x,y)<105)continue;if(MP.some(p=>Math.hypot(x-p[0],y-p[1])<70))continue}
  DEC.push({x,y,type,r,h:rnd()})}
@@ -258,7 +269,7 @@ function resize(){const b=app.getBoundingClientRect();W=b.width;H=b.height;dpr=M
  topH=$('top').offsetHeight;botH=$('bar').offsetHeight;vc=(topH+H-botH)/2;app.style.setProperty('--barH',botH+'px');buildWorld()}
 
 /* ---------- Raumschiffe ---------- */
-const ships=MP.map(()=>null);
+const ships=MP.map(()=>null);/* Platz für bis zu 20 Minen */
 const mkShip=(i,k)=>{const D=docks(i);return{x:D.bx,y:D.by,a:-PI/2,st:'unload',t:k*trip(i)/S.mines[i].f,c:0}};
 const floats=[];
 const float=(x,y,t,c)=>floats.push({x,y,t,c,a:0});
@@ -331,7 +342,7 @@ function camUpdate(dt){if(drag)return;
 const goTo=p=>{camTo=clampC({x:p.x,y:p.y+20})};
 function tap(x,y){audio();if(hitMeteor(x,y))return;for(const m of markers)if(Math.hypot(x-m.x,y-m.y)<24){goTo(mpos(m.i));return}
  const wx=(x-W/2)/zoom+cam.x,wy=(y-vc)/zoom+cam.y;
- for(let i=0;i<10;i++){const p=mpos(i);if(Math.hypot(wx-p.x,wy-p.y)<48){if(S.mines[i].u)S.sel=i;openSheet('mine',i);return}}
+ for(let i=0;i<S.mines.length;i++){const p=mpos(i);if(Math.hypot(wx-p.x,wy-p.y)<48){if(S.mines[i].u)S.sel=i;openSheet('mine',i);return}}
  if(Math.hypot(wx,wy)<85)openSheet('base')}
 
 /* ---------- Zeichnen: Helfer ---------- */
@@ -422,7 +433,7 @@ function drawMine(i,T,nl){const m=S.mines[i],{x,y}=mpos(i),c=RES[i].c,u=m.u,art=
   drawRes(x,y,RES[i].k,u?c:'#59527f',u,T,i);if(u)drill(x+26,y,T*(2+m.l*.3))}
  if(u){tag(x,y+ly,'Mine '+(i+1),'rgba(15,9,40,.8)','#f3f0ff',hexA(c,.6));
   const w=54,f=m.s/stockMax(i);rr(x-w/2,y+ly+14,w,6,3);ctx.fillStyle='rgba(0,0,0,.5)';ctx.fill();if(f>.02){rr(x-w/2,y+ly+14,Math.max(6,w*f),6,3);if(RES[i].c2){const g=ctx.createLinearGradient(x-w/2,0,x+w/2,0);g.addColorStop(0,c);g.addColorStop(1,RES[i].c2);ctx.fillStyle=g}else ctx.fillStyle=c;ctx.fill()}}
- else{lock(x,y-(art?14:8));tag(x,y+ly-2,'Mine '+(i+1),'rgba(15,9,40,.7)','#b9b0e6');priceTag(x,y+ly+24,UNL[i],i===nl?(S.coins>=UNL[i]?2:1):0)}}
+ else{lock(x,y-(art?14:8));tag(x,y+ly-2,'Mine '+(i+1),'rgba(15,9,40,.7)','#b9b0e6');priceTag(x,y+ly+24,unl(i),i===nl?(S.coins>=unl(i)?2:1):0)}}
 
 function crate(x,y){ctx.fillStyle='#c98a3e';ctx.fillRect(x-6,y-6,12,12);ctx.strokeStyle='#6e4515';ctx.lineWidth=1.3;ctx.strokeRect(x-6,y-6,12,12);ctx.beginPath();ctx.moveTo(x-6,y-6);ctx.lineTo(x+6,y+6);ctx.moveTo(x+6,y-6);ctx.lineTo(x-6,y+6);ctx.stroke()}
 function cont(x,y,c,T){rr(x-6,y-13,12,20,4);ctx.fillStyle='#2b2470';ctx.fill();rr(x-3.5,y-10,7,14,2);ctx.fillStyle=hexA(c,.6+.3*Math.sin(T*3+x));ctx.fill()}
@@ -469,7 +480,7 @@ function draw(dt){ctx.clearRect(0,0,W,H);drawSky(T,dt);
  ctx.setLineDash([4,9]);ctx.lineDashOffset=-T*24;ctx.lineWidth=2;
  S.mines.forEach((m,i)=>{if(!m.u)return;const D=docks(i);if(Math.max(D.by,D.my)<V.y0||Math.min(D.by,D.my)>V.y1||Math.max(D.bx,D.mx)<V.x0||Math.min(D.bx,D.mx)>V.x1)return;ctx.strokeStyle=hexA(RES[i].c,.6);ctx.beginPath();ctx.moveTo(D.bx,D.by);ctx.lineTo(D.mx,D.my);ctx.stroke()});
  ctx.setLineDash([]);
- for(let i=0;i<10;i++)if(inV(MP[i][0],MP[i][1],60))drawMine(i,T,nl);
+ for(let i=0;i<S.mines.length;i++)if(inV(MP[i][0],MP[i][1],60))drawMine(i,T,nl);
  if(inV(0,0,150))drawBase(T);
  ships.forEach((a,i)=>{if(a)for(const s of a)if(inV(s.x,s.y,20))drawShip(s,i,T)});
  drawMeteor(T);
@@ -479,8 +490,8 @@ function draw(dt){ctx.clearRect(0,0,W,H);drawSky(T,dt);
 
 /* Randmarker: zeigen die Richtung zu Minen außerhalb des Bildschirms */
 function drawMarkers(nl,T){markers=[];const top=topH+64,bot=H-botH-28,l=26,r=W-26,cx=W/2,cy=(top+bot)/2,hw=(r-l)/2,hh=(bot-top)/2;
- for(let i=0;i<10;i++){if(!S.mines[i].u&&i!==nl)continue;const sx=(MP[i][0]-cam.x)*zoom+W/2,sy=(MP[i][1]-cam.y)*zoom+vc;if(sx>l-10&&sx<r+10&&sy>top-10&&sy<bot+10)continue;
-  const dx=sx-cx,dy=sy-cy,t=Math.min(hw/Math.abs(dx||1e-6),hh/Math.abs(dy||1e-6)),x=cx+dx*t,y=cy+dy*t,a=Math.atan2(dy,dx),u=S.mines[i].u,hot=i===nl&&S.coins>=UNL[i];
+ for(let i=0;i<S.mines.length;i++){if(!S.mines[i].u&&i!==nl)continue;const sx=(MP[i][0]-cam.x)*zoom+W/2,sy=(MP[i][1]-cam.y)*zoom+vc;if(sx>l-10&&sx<r+10&&sy>top-10&&sy<bot+10)continue;
+  const dx=sx-cx,dy=sy-cy,t=Math.min(hw/Math.abs(dx||1e-6),hh/Math.abs(dy||1e-6)),x=cx+dx*t,y=cy+dy*t,a=Math.atan2(dy,dx),u=S.mines[i].u,hot=i===nl&&S.coins>=unl(i);
   markers.push({x,y,i});
   if(hot)glow(x,y,30,'#ffd23c',.35+.25*Math.sin(T*5));
   ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle=hot?'#ffd23c':u?RES[i].c:'#6b6496';ctx.beginPath();ctx.moveTo(22,0);ctx.lineTo(12,-7);ctx.lineTo(12,7);ctx.closePath();ctx.fill();ctx.restore();
@@ -526,13 +537,13 @@ const maxLv=k=>Math.max(...S.mines.map(m=>m[k]||1)),nUnl=()=>S.mines.filter(m=>m
 const ACH=[
  ['u1','Liefere 100 Einheiten',()=>S.st.u,100,2],['u2','Liefere 1.000 Einheiten',()=>S.st.u,1e3,3],['u3','Liefere 10.000 Einheiten',()=>S.st.u,1e4,5],['u4','Liefere 100.000 Einheiten',()=>S.st.u,1e5,8],['u5','Liefere 1 Million Einheiten',()=>S.st.u,1e6,12],
  ['c1','Verdiene 1.000 Münzen',()=>S.tot,1e3,2],['c2','Verdiene 100.000 Münzen',()=>S.tot,1e5,4],['c3','Verdiene 10 Millionen Münzen',()=>S.tot,1e7,8],['c4','Verdiene 1 Milliarde Münzen',()=>S.tot,1e9,15],
- ['m3','Besitze 3 Minen',nUnl,3,3],['m5','Besitze 5 Minen',nUnl,5,5],['m8','Besitze 8 Minen',nUnl,8,8],['m10','Besitze alle 10 Minen',nUnl,10,12],
+ ['m3','Besitze 3 Minen',nUnl,3,3],['m5','Besitze 5 Minen',nUnl,5,5],['m8','Besitze 8 Minen',nUnl,8,8],['m10','Besitze 10 Minen',nUnl,10,12],['m15','Besitze 15 Minen',nUnl,15,15],['m20','Besitze 20 Minen',nUnl,20,25],
  ['l10','Bohrer Lv 10 bei einer Mine',()=>maxLv('l'),10,3],['l25','Bohrer Lv 25 bei einer Mine',()=>maxLv('l'),25,8],
  ['k10','Kapazität Lv 10 bei einer Mine',()=>maxLv('c'),10,3],['v10','Speed Lv 10 bei einer Mine',()=>maxLv('v'),10,3],
  ['f3','Eine Mine mit 3 Raumschiffen',()=>maxLv('f'),3,5],
  ['t3','Ein Raumschiff der Stufe 3',()=>Math.max(...S.mines.map((m,i)=>m.u?tier(i)+1:0)),3,6],
  ['me5','Fange 5 Meteoriten',()=>S.st.met,5,3],['me25','Fange 25 Meteoriten',()=>S.st.met,25,6],
- ['p1','Fliege zu einem neuen Planeten',()=>S.p,1,10],['p3','Erreiche den 4. Planeten',()=>S.p,3,20],
+ ['p1','Fliege zu einem neuen Planeten',()=>S.p,1,10],['p3','Erreiche Planet Vexa',()=>S.p,2,20],
  ['d7','7 Tage Tagesbonus in Folge',()=>S.dl.s,7,10]].map(([id,n,v,t,g])=>({id,n,v,t,g}));
 /* ---------- Tagesbonus ---------- */
 const DAILY=[2,3,4,5,6,8,12];
@@ -551,17 +562,17 @@ const SHEETS={
  mine(i){const m=S.mines[i],r=RES[i],nl=nextLocked();
   const head=`<div class="hd"><i style="background:${resBg(r)}"></i><h2>Mine ${i+1} · ${r.n}</h2></div>`;
   if(!m.u){return head+`<p>Gesperrt. Hier wird ${r.n} abgebaut – ${fmt(VAL[i])} Münzen pro Einheit.</p><div class="stats">${stat('Wert pro Einheit',fmt(VAL[i]))}${stat('Entfernung zum Lager',Math.round(docks(i).d)+' m')}</div><div class="acts">`+
-   (i===nl?btn('unlock',i,`${COIN} Freischalten · ${fmt(UNL[i])}`,S.coins>=UNL[i]):`<p>Schalte zuerst Mine ${nl+1} frei.</p>`)+`<button class="ghost" data-act="close">Schließen</button></div>`}
+   (i===nl?btn('unlock',i,`${COIN} Freischalten · ${fmt(unl(i))}`,S.coins>=unl(i)):`<p>Schalte zuerst Mine ${nl+1} frei.</p>`)+`<button class="ghost" data-act="close">Schließen</button></div>`}
   const tp=trip(i),ship=fleetRate(i),rt=rate(i),eff=Math.min(rt,ship)*VAL[i]*mult(),fc=fleetCost(i),fmax=m.f>=FMAX;
   return head+`<p>${m.f} Raumschiff${m.f>1?'e':''} (Stufe ${tier(i)+1}/3) und eigener Bohrer – Upgrades gelten nur für diese Mine.</p><div class="ups">${UPS.map(u=>{const c=upCost(u,i),nx=valNext(u.k,i);return`<div class="up"><div class="ic">${u.svg}</div><div class="ut"><b>${u.n} <small>Lv ${m[u.k]}</small></b><span>${valTxt(u.k,i)} → ${nx}</span></div>${btn('upM',i+':'+u.k,`${COIN}${fmt(c)}`,S.coins>=c,'buy sm')}</div>`}).join('')}<div class="up"><div class="ic">${ROCKET}</div><div class="ut"><b>Flotte <small>${m.f}/${FMAX}</small></b><span>${fmax?'Maximale Flotte':m.f+' → '+(m.f+1)+' Raumschiffe'}</span></div>${fmax?'<button class="buy sm no">Max</button>':btn('fleet',i,`${COIN}${fmt(fc)}`,S.coins>=fc,'buy sm')}</div></div><div class="stats">
    ${stat('Wert pro Einheit',fmt(VAL[i]))}${stat('Abbau',fmtR(rt)+' /s')}${stat('Vorrat an der Mine',Math.floor(m.s)+' / '+stockMax(i))}${stat('Flugzeit hin & zurück',dur(tp))}${stat(m.f>1?'Flotte schafft':'Raumschiff schafft',fmtR(ship)+' /s')}${stat('Ertrag',fmtR(eff)+' Münzen/s')}</div>
    <p class="note">${rt>ship?'Die Raumschiffe sind der Engpass – verbessere Kapazität oder Speed oder kauf ein weiteres Schiff.':'Der Bohrer ist der Engpass – verbessere den Bohrer.'}</p>
    <div class="acts"><button class="ghost" data-act="close">Schließen</button></div>`},
- base(){const n=nUnl(),ns=S.mines.reduce((a,m)=>a+(m.u?m.f:0),0),all=n===10;return`<div class="hd"><i style="background:#ffd23c"></i><h2>Lager · Planet ${pname(S.p)}</h2></div><p>Hier landen alle Ressourcen und werden sofort zu Münzen.</p><div class="stats">
-   ${stat('Einkommen',fmtR(income())+' /s')}${stat('Insgesamt verdient',fmt(S.tot))}${stat('Minen',n+' / 10')}${stat('Raumschiffe',ns)}</div>
+ base(){const n=nUnl(),ns=S.mines.reduce((a,m)=>a+(m.u?m.f:0),0),nm=S.mines.length,all=n===nm,last=S.p>=PMAX-1;return`<div class="hd"><i style="background:#ffd23c"></i><h2>Lager · Planet ${pname(S.p)}</h2></div><p>Hier landen alle Ressourcen und werden sofort zu Münzen.</p><div class="stats">
+   ${stat('Einkommen',fmtR(income())+' /s')}${stat('Insgesamt verdient',fmt(S.tot))}${stat('Minen',n+' / '+nm)}${stat('Raumschiffe',ns)}</div>
    <div class="sec">Lager verbessern</div><div class="ups">${BUPS.map(u=>{const l=S.b[u.k],mx=l>=u.max,c=u.cost(l);return`<div class="up"><div class="ut"><b>${u.n} <small>Lv ${l}</small></b><span>${u.val(l)}${mx?' · Maximum':' → '+u.val(l+1)} – ${u.d}</span></div>${mx?'<button class="buy sm no">Max</button>':btn('bup',u.k,`${COIN}${fmt(c)}`,S.coins>=c,'buy sm')}</div>`}).join('')}</div>
-   <div class="sec">Neuer Planet</div><p>Dein Bonus auf diesem Planeten: <b>×${fmtR(pmult(S.p))}</b>. ${all?`Fliege weiter zu Planet ${pname(S.p+1)}: Du startest dort von vorn, behältst aber Kristalle und Erfolge und bekommst dauerhaft <b>×${fmtR(pmult(S.p+1))}</b> auf alle Einnahmen.`:'Sobald du alle 10 Minen besitzt, kannst du zu einem neuen Planeten fliegen und bekommst dauerhaft ×1,5 auf alle Einnahmen.'}</p>
-   <div class="acts">${all?`<button class="${prestArm?'danger':'buy'}" data-act="prestige">${prestArm?'Wirklich losfliegen? Münzen und Minen werden zurückgesetzt':'Zu Planet '+pname(S.p+1)+' fliegen'}</button>`:''}<button class="ghost" data-act="close">Schließen</button></div>`},
+   <div class="sec">Neuer Planet</div><p>Planet ${S.p+1} von ${PMAX} · Bonus hier: <b>×${fmtR(pmult(S.p))}</b>. ${last?'Du bist auf dem letzten Planeten – weitere Planeten folgen bald!':all?`Fliege weiter zu Planet ${pname(S.p+1)}: Du startest dort von vorn mit <b>5 neuen Minen</b> (insgesamt ${nMines(S.p+1)}), behältst Kristalle und Erfolge und bekommst dauerhaft <b>×${fmtR(pmult(S.p+1))}</b> auf alle Einnahmen. Aber Vorsicht: Dort kostet alles <b>×3</b> mehr.`:`Sobald du alle ${nm} Minen besitzt, kannst du zu Planet ${pname(S.p+1)} fliegen – mit 5 neuen Minen, aber alles wird teurer.`}</p>
+   <div class="acts">${all&&!last?`<button class="${prestArm?'danger':'buy'}" data-act="prestige">${prestArm?'Wirklich losfliegen? Münzen und Minen werden zurückgesetzt':'Zu Planet '+pname(S.p+1)+' fliegen'}</button>`:''}<button class="ghost" data-act="close">Schließen</button></div>`},
   ach(){const L=ACH.map(a=>{const v=a.v(),done=!!S.ach[a.id],ok=!done&&v>=a.t;return{a,v,done,ok}}).sort((x,y)=>(y.ok-x.ok)||(x.done-y.done));
    return`<div class="hd"><i style="background:#ffd23c"></i><h2>Erfolge</h2></div><p>${Object.keys(S.ach).length} von ${ACH.length} geschafft. Belohnungen sind Kristalle.</p>`+
    L.map(({a,v,done,ok})=>`<div class="ach${done?' done':''}"><div class="ut"><b>${a.n}</b><span>${done?'Erledigt':fmt(Math.min(v,a.t))+' / '+fmt(a.t)}</span><div class="pbar"><i style="width:${Math.min(100,v/a.t*100).toFixed(1)}%"></i></div></div>${ok?btn('claim',a.id,`${GEM}+${a.g}`,true,'buy sm'):`<span class="rw">${done?'✓':GEM+'+'+a.g}</span>`}</div>`).join('')+
@@ -575,7 +586,7 @@ const SHEETS={
  settings(){const tg=(a,l,on)=>`<button class="tg" data-act="${a}">${l}<i class="${on?'on':''}">${on?'An':'Aus'}</i></button>`;return`<div class="hd"><i style="background:#cfc8ff"></i><h2>Einstellungen</h2></div><p>Planet ${pname(S.p)} · Bonus ×${fmtR(mult())}. Dein Fortschritt wird automatisch auf diesem Gerät gespeichert; deine Minen arbeiten offline bis zu ${offH()} Stunden weiter.</p><div class="acts">
    ${tg('snd','Sound',S.snd)}${tg('vib','Vibration (nur Android)',S.vib)}
    <div class="sec">Spielstand sichern</div><button class="ghost" data-act="export">Spielstand exportieren</button><button class="ghost" data-act="import">Spielstand importieren</button>
-   </div><button class="ghost" data-act="close" style="width:100%;margin-top:4px">Schließen</button><p style="text-align:center;font-size:13px;margin:10px 0 0">Version 2.7 · ${document.documentElement.classList.contains('tall')?'Vollbild':'Standard'}</p><div style="height:48px"></div><div class="sec">Gefahrenzone</div><button class="danger" data-act="askReset" style="width:100%;opacity:.85">Fortschritt zurücksetzen …</button>`},
+   </div><button class="ghost" data-act="close" style="width:100%;margin-top:4px">Schließen</button><p style="text-align:center;font-size:13px;margin:10px 0 0">Version 3.0 · ${document.documentElement.classList.contains('tall')?'Vollbild':'Standard'}</p><div style="height:48px"></div><div class="sec">Gefahrenzone</div><button class="danger" data-act="askReset" style="width:100%;opacity:.85">Fortschritt zurücksetzen …</button>`},
  confirmReset(){return`<div class="hd"><i style="background:#ff4f7b"></i><h2>Wirklich alles löschen?</h2></div><p>Münzen, Minen, Kristalle, Erfolge und Planeten werden unwiderruflich gelöscht. Tipp: Exportiere vorher deinen Spielstand.</p><div class="acts"><button class="buy" data-act="close">Abbrechen</button><div style="height:56px"></div><button class="danger" data-act="reset">Ja, alles löschen</button></div>`},
  backup(){return`<div class="hd"><i style="background:#3ee08a"></i><h2>Spielstand exportieren</h2></div><p>Kopiere diesen Code und bewahre ihn auf (z. B. in Notizen). Auf einem anderen Gerät kannst du ihn unter „Spielstand importieren“ einfügen.</p>
    <textarea id="expTxt" readonly>${exportCode()}</textarea><div class="acts" style="margin-top:10px"><button class="buy" data-act="copy">Code kopieren</button><button class="ghost" data-act="close">Schließen</button></div>`},
@@ -583,7 +594,7 @@ const SHEETS={
    <textarea id="impTxt" placeholder="AM1:…"></textarea>${impMsg?`<p class="note">${impMsg}</p>`:''}<div class="acts" style="margin-top:10px"><button class="buy" data-act="doImport">Laden</button><button class="ghost" data-act="close">Schließen</button></div>`},
  welcome(o){return`<div class="hd"><i style="background:#ffd23c"></i><h2>Willkommen zurück!</h2></div><p>Deine Raumschiffe waren ${dur(o.el)} lang fleißig${o.capped?' (max. '+offH()+' Stunden)':''}.</p><div class="stats">${stat('Gesammelt',fmt(o.g)+' Münzen')}${stat('Einkommen',fmtR(income(false))+' /s')}</div><div class="acts"><button class="buy" data-act="close">Einsammeln</button></div>`}};
 function exportCode(){try{return'AM1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))))}catch(e){return''}}
-function importCode(c){c=(c||'').trim();if(c.startsWith('AM1:'))c=c.slice(4);const d=JSON.parse(decodeURIComponent(escape(atob(c))));if(!d||!d.mines||d.mines.length!==10)throw 0;return d}
+function importCode(c){c=(c||'').trim();if(c.startsWith('AM1:'))c=c.slice(4);const d=JSON.parse(decodeURIComponent(escape(atob(c))));if(!d||!d.mines||d.mines.length<10)throw 0;return d}
 function openSheet(type,i){sheet={type,i};resetArm=false;$('sheet').innerHTML='';sig='';renderSheet(true);$('sheetWrap').hidden=false}
 function closeSheet(){if(sheet&&sheet.type==='daily')claimDaily();sheet=null;prestArm=false;$('sheetWrap').hidden=true;if(queue.length){const q=queue.shift();setTimeout(()=>openSheet(q[0],q[1]),250)}}
 /* Fenster aktualisieren, ohne Knöpfe neu zu erzeugen: nur geänderte Texte/Attribute anpassen */
@@ -606,16 +617,16 @@ function act(a,i){const n=nextLocked();audio();
  else if(a==='selPrev'||a==='selNext'){const o=owned(),k=o.indexOf(S.sel),j=o[(k+(a==='selNext'?1:o.length-1))%o.length];select(j,true)}
  else if(a==='selInfo')openSheet('mine',S.sel);
  else if(a==='upM'){const[mi,k]=i.split(':'),j=+mi,u=UPS.find(x=>x.k===k),c=upCost(u,j);if(S.coins<c){sfx('err');return toast('Nicht genug Münzen')}S.coins-=c;S.mines[j][k]++;renderSheet(true);pop(cards[k].root);sfx('buy');buzz(12)}
- else if(a==='unlock'){i=+i;if(i!==n)return;if(S.coins<UNL[i])return toast('Nicht genug Münzen');S.coins-=UNL[i];S.mines[i].u=1;S.sel=i;closeSheet();const p=mpos(i);float(p.x,p.y-40,'Freigeschaltet!','#3ee08a');toast(`Mine ${i+1} gehört dir – ein Raumschiff startet!`);sfx('unlock');buzz(40);save()}
+ else if(a==='unlock'){i=+i;if(i!==n)return;if(S.coins<unl(i))return toast('Nicht genug Münzen');S.coins-=unl(i);S.mines[i].u=1;S.sel=i;closeSheet();const p=mpos(i);float(p.x,p.y-40,'Freigeschaltet!','#3ee08a');toast(`Mine ${i+1} gehört dir – ein Raumschiff startet!`);sfx('unlock');buzz(40);save()}
  else if(a==='boost'){if(S.gems<10)return toast('Zu wenige Kristalle');S.gems-=10;S.boost=Math.max(Date.now(),S.boost)+180000;renderSheet(true);toast('2× Boost aktiv!')}
  else if(a==='trade'){const g=income(false)*120;if(S.gems<1||g<1)return toast('Zu wenige Kristalle');S.gems--;S.coins+=g;S.tot+=g;renderSheet(true)}
  else if(a==='askReset'){openSheet('confirmReset')}
  else if(a==='reset'){if(!sheet||sheet.type!=='confirmReset')return;
-  S=fresh();S.hint=3;ships.fill(null);floats.length=0;met=null;save();closeSheet();camTo={...HOME};toast('Neues Spiel gestartet')}
+  S=fresh();S.hint=3;setWorldSize();ships.fill(null);floats.length=0;met=null;save();closeSheet();camTo={...HOME};toast('Neues Spiel gestartet')}
  else if(a==='fleet'){i=+i;const m=S.mines[i];if(m.f>=FMAX)return;const c=fleetCost(i);if(S.coins<c){sfx('err');return toast('Nicht genug Münzen')}S.coins-=c;m.f++;renderSheet(true);sfx('unlock');buzz(25);toast(`Mine ${i+1} hat jetzt ${m.f} Raumschiffe`)}
  else if(a==='bup'){const u=BUPS.find(x=>x.k===i),l=S.b[i];if(l>=u.max)return;const c=u.cost(l);if(S.coins<c){sfx('err');return toast('Nicht genug Münzen')}S.coins-=c;S.b[i]++;renderSheet(true);sfx('buy');buzz(12)}
- else if(a==='prestige'){if(nUnl()<10)return;if(!prestArm){prestArm=true;renderSheet(true);setTimeout(()=>{prestArm=false;renderSheet()},5000);return}
-  const keep={gems:S.gems,tot:S.tot,p:S.p+1,st:S.st,ach:S.ach,dl:S.dl,snd:S.snd,vib:S.vib,z:S.z,hint:S.hint};S=Object.assign(fresh(),keep);ships.fill(null);floats.length=0;met=null;prestArm=false;
+ else if(a==='prestige'){if(nUnl()<S.mines.length||S.p>=PMAX-1)return;if(!prestArm){prestArm=true;renderSheet(true);setTimeout(()=>{prestArm=false;renderSheet()},5000);return}
+  const keep={gems:S.gems,tot:S.tot,p:S.p+1,st:S.st,ach:S.ach,dl:S.dl,snd:S.snd,vib:S.vib,z:S.z,hint:S.hint};S=Object.assign(fresh(),keep);S.mines=freshMines(nMines(S.p));setWorldSize();ships.fill(null);floats.length=0;met=null;prestArm=false;
   closeSheet();camTo={...HOME};save();sfx('planet');buzz(80);toast(`Willkommen auf Planet ${pname(S.p)} – Bonus ×${fmtR(pmult(S.p))}`)}
  else if(a==='claim'){const x=ACH.find(q=>q.id===i);if(!x||S.ach[i]||x.v()<x.t)return;S.ach[i]=1;S.gems+=x.g;renderSheet(true);sfx('gem');buzz(20);toast(`+${x.g} Kristalle`)}
  else if(a==='ach'){openSheet('ach')}
@@ -624,7 +635,7 @@ function act(a,i){const n=nextLocked();audio();
  else if(a==='export'){save();openSheet('backup')}
  else if(a==='import'){impMsg='';openSheet('importer')}
  else if(a==='copy'){const t=$('expTxt'),c=t?t.value:exportCode();const ok=()=>toast('Code kopiert');try{navigator.clipboard.writeText(c).then(ok,()=>{t.select();document.execCommand('copy');ok()})}catch(e){try{t.select();document.execCommand('copy');ok()}catch(_){toast('Bitte den Code markieren und kopieren')}}}
- else if(a==='doImport'){const t=$('impTxt');try{const d=importCode(t&&t.value);S=Object.assign(fresh(),d);migrate();ships.fill(null);floats.length=0;met=null;zoom=Math.min(ZMAX,Math.max(ZMIN,+S.z||1));save();closeSheet();camTo={...HOME};toast('Spielstand geladen');sfx('unlock')}catch(e){impMsg='Der Code ist ungültig – bitte vollständig einfügen.';renderSheet(true)}}
+ else if(a==='doImport'){const t=$('impTxt');try{const d=importCode(t&&t.value);S=Object.assign(fresh(),d);migrate();setWorldSize();ships.fill(null);floats.length=0;met=null;zoom=Math.min(ZMAX,Math.max(ZMIN,+S.z||1));save();closeSheet();camTo={...HOME};toast('Spielstand geladen');sfx('unlock')}catch(e){impMsg='Der Code ist ungültig – bitte vollständig einfügen.';renderSheet(true)}}
  else if(a==='diag'){closeSheet();$('diag').hidden=false;dgUpdate()}
  else if(a==='close')closeSheet();
  else if(a==='shop'||a==='settings')openSheet(a);
@@ -663,7 +674,7 @@ setInterval(save,5000);
 window.addEventListener('resize',resize);
 
 /* ---------- Start ---------- */
-resize();offline();checkDaily();
+setWorldSize();resize();offline();checkDaily();
 if((S.hint||0)<3){S.hint=3;setTimeout(()=>toast('Tippe auf eine Mine, um ihr Raumschiff und ihren Bohrer zu verbessern'),600)}
 else if((S.hint||0)<4){S.hint=4;setTimeout(()=>toast('Neu: mehr Raumschiffe, Erfolge 🏆, Meteoriten, Lager-Upgrades und neue Planeten!'),900)}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resize);

@@ -27,7 +27,7 @@ Läuft komplett im Browser und ist fürs Handy im Hochformat gemacht. Du kannst 
 - **Flotte:** Jede Mine kann bis zu 3 Raumschiffe bekommen (im Minen-Fenster unter „Flotte“).
 - **Raumschiff-Stufen:** Mit steigender Kapazität und Speed wird das Schiff größer und bekommt stärkere Triebwerke (Stufe 1–3).
 - **Lager-Upgrades:** Tippe aufs Lager – dort verbesserst du den Verkaufspreis (+10 % pro Level) und das Offline-Limit (bis 24 Stunden).
-- **Neue Planeten:** Besitzt du alle 10 Minen, kannst du zum nächsten Planeten fliegen. Du startest von vorn, behältst aber Kristalle und Erfolge und bekommst dauerhaft ×1,5 auf alle Einnahmen – pro Planet.
+- **Neue Planeten:** Besitzt du alle Minen, fliegst du zum nächsten Planeten: **Leonis** (10 Minen) → **Cyra**, der Eisplanet (15 Minen) → **Vexa**, der Lavaplanet (20 Minen). Jeder Planet bringt 5 neue Minen und dauerhaft ×1,5 auf alle Einnahmen – aber dort kostet alles ×3 mehr. Kristalle und Erfolge behältst du.
 - **Meteoriten:** Ab und zu fliegt ein Meteorit übers Bild. Antippen bringt Münzen, einen kurzen 2×-Boost oder Kristalle.
 - **Erfolge 🏆:** 24 Ziele mit Kristall-Belohnung (Button oben rechts, die Zahl zeigt abholbare Belohnungen).
 - **Tagesbonus:** Jeden Tag Kristalle, die Belohnung steigt bis Tag 7.
@@ -54,6 +54,8 @@ Läuft komplett im Browser und ist fürs Handy im Hochformat gemacht. Du kannst 
 | 8 | Sternenstahl | 850 |
 | 9 | Voidit | 2.200 |
 | 10 | Quantenkern | 5.600 |
+| 11–15 | Nebelperle, Sonnenglas, Kometeneis, Magmakern, Polarlicht | 14.000 – 600.000 (ab Cyra) |
+| 16–20 | Dunkelmaterie, Sternenstaub, Chronit, Singularit, Urkristall | 1,5 Mio – 66 Mio (ab Vexa) |
 
 ## Projektaufbau
 
