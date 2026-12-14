@@ -17,7 +17,7 @@
 <style>
 :root{color-scheme:dark;--bg:#0d0826;--panel:rgba(24,16,62,.88);--line:rgba(170,150,255,.28);--ink:#f3f0ff;--mut:#b9b0e6;--gold:#ffd23c;--gem:#5fe3ff;--go:#ffb02e;--ok:#3ee08a;--barH:170px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.3 Fredoka,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;touch-action:none}
+html,body{margin:0;height:100%;background:#0a061e;color:var(--ink);font:16px/1.3 Fredoka,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;touch-action:none}
 button{font:inherit;color:inherit;border:0;cursor:pointer;background:none;padding:0;touch-action:manipulation}
 button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 svg.i{width:22px;height:22px;flex:none;display:block}
@@ -28,12 +28,13 @@ svg.i{width:22px;height:22px;flex:none;display:block}
 <script>
 /* iOS-Home-Bildschirm: Liegt das Spiel unter der Statusleiste statt dahinter, keinen zusätzlichen Platz oben reservieren */
 /* iOS-Home-Bildschirm: Das Spiel liegt hinter der Statusleiste, iOS meldet aber eine zu kleine Höhe – dann die volle Bildschirmhöhe nutzen */
-(function(){function fit(){try{var d=document.documentElement,st=navigator.standalone||matchMedia('(display-mode: standalone)').matches,port=innerHeight>innerWidth,gap=screen.height-innerHeight;
- if(st&&port&&gap>20&&gap<screen.height/4){d.style.setProperty('--appH',screen.height+'px');d.classList.add('fullh')}else{d.style.removeProperty('--appH');d.classList.remove('fullh')}}catch(e){}}fit();addEventListener('resize',fit);addEventListener('orientationchange',fit)})();
+/* iOS-Home-Bildschirm meldet manchmal eine zu kleine Höhe. Das Spiel bleibt IMMER innerhalb dieser Höhe
+   (sonst landen Tipps an der falschen Stelle); der Streifen darunter deckt dann schon den Home-Balken ab. */
+(function(){function fit(){try{var d=document.documentElement,st=navigator.standalone||matchMedia('(display-mode: standalone)').matches,gap=screen.height-innerHeight;
+ if(st&&innerHeight>innerWidth&&gap>20&&gap<screen.height/4)d.style.setProperty('--sab','0px');else d.style.removeProperty('--sab');scrollTo(0,0)}catch(e){}}fit();addEventListener('resize',fit);addEventListener('orientationchange',fit)})();
 </script>
 <style>
 #app{position:fixed;top:0;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;overflow:hidden;background:#120a30}
-html.fullh #app{bottom:auto;height:var(--appH)}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 10px 8px;display:flex;gap:8px;align-items:center;pointer-events:none;z-index:2}
 #top>*{pointer-events:auto}
@@ -101,7 +102,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #sheetWrap{position:absolute;inset:0;background:rgba(5,3,18,.55);display:flex;align-items:flex-end;z-index:5}
 #sheetWrap[hidden]{display:none}
-#sheet{touch-action:pan-y;width:100%;background:#1b1247;border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding:20px 16px calc(env(safe-area-inset-bottom) + 16px);animation:up .22s ease-out;max-height:85%;overflow:auto}
+#sheet{touch-action:pan-y;width:100%;background:#1b1247;border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding:20px 16px calc(var(--sab,env(safe-area-inset-bottom)) + 16px);animation:up .22s ease-out;max-height:85%;overflow:auto}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .hd{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .hd i{width:16px;height:16px;border-radius:5px;transform:rotate(45deg);flex:none}
@@ -548,7 +549,8 @@ const SHEETS={
  settings(){const tg=(a,l,on)=>`<button class="tg" data-act="${a}">${l}<i class="${on?'on':''}">${on?'An':'Aus'}</i></button>`;return`<div class="hd"><i style="background:#cfc8ff"></i><h2>Einstellungen</h2></div><p>Planet ${pname(S.p)} · Bonus ×${fmtR(mult())}. Dein Fortschritt wird automatisch auf diesem Gerät gespeichert; deine Minen arbeiten offline bis zu ${offH()} Stunden weiter.</p><div class="acts">
    ${tg('snd','Sound',S.snd)}${tg('vib','Vibration (nur Android)',S.vib)}
    <div class="sec">Spielstand sichern</div><button class="ghost" data-act="export">Spielstand exportieren</button><button class="ghost" data-act="import">Spielstand importieren</button>
-   <div class="sec">Gefahrenzone</div><button class="danger" data-act="reset">${resetArm?'Wirklich alles löschen? Nochmal tippen':'Fortschritt zurücksetzen'}</button><button class="ghost" data-act="close">Schließen</button></div>`},
+   </div><button class="ghost" data-act="close" style="width:100%;margin-top:4px">Schließen</button><div style="height:48px"></div><div class="sec">Gefahrenzone</div><button class="danger" data-act="askReset" style="width:100%;opacity:.85">Fortschritt zurücksetzen …</button>`},
+ confirmReset(){return`<div class="hd"><i style="background:#ff4f7b"></i><h2>Wirklich alles löschen?</h2></div><p>Münzen, Minen, Kristalle, Erfolge und Planeten werden unwiderruflich gelöscht. Tipp: Exportiere vorher deinen Spielstand.</p><div class="acts"><button class="buy" data-act="close">Abbrechen</button><div style="height:56px"></div><button class="danger" data-act="reset">Ja, alles löschen</button></div>`},
  backup(){return`<div class="hd"><i style="background:#3ee08a"></i><h2>Spielstand exportieren</h2></div><p>Kopiere diesen Code und bewahre ihn auf (z. B. in Notizen). Auf einem anderen Gerät kannst du ihn unter „Spielstand importieren“ einfügen.</p>
    <textarea id="expTxt" readonly>${exportCode()}</textarea><div class="acts" style="margin-top:10px"><button class="buy" data-act="copy">Code kopieren</button><button class="ghost" data-act="close">Schließen</button></div>`},
   importer(){return`<div class="hd"><i style="background:#3ee08a"></i><h2>Spielstand importieren</h2></div><p>Füge hier deinen Code ein. Achtung: Dein aktueller Spielstand wird dabei ersetzt.</p>
@@ -581,7 +583,8 @@ function act(a,i){const n=nextLocked();audio();
  else if(a==='unlock'){i=+i;if(i!==n)return;if(S.coins<UNL[i])return toast('Nicht genug Münzen');S.coins-=UNL[i];S.mines[i].u=1;S.sel=i;closeSheet();const p=mpos(i);float(p.x,p.y-40,'Freigeschaltet!','#3ee08a');toast(`Mine ${i+1} gehört dir – ein Raumschiff startet!`);sfx('unlock');buzz(40);save()}
  else if(a==='boost'){if(S.gems<10)return toast('Zu wenige Kristalle');S.gems-=10;S.boost=Math.max(Date.now(),S.boost)+180000;renderSheet(true);toast('2× Boost aktiv!')}
  else if(a==='trade'){const g=income(false)*120;if(S.gems<1||g<1)return toast('Zu wenige Kristalle');S.gems--;S.coins+=g;S.tot+=g;renderSheet(true)}
- else if(a==='reset'){if(!resetArm){resetArm=true;renderSheet(true);setTimeout(()=>{resetArm=false;renderSheet()},4000);return}
+ else if(a==='askReset'){openSheet('confirmReset')}
+ else if(a==='reset'){if(!sheet||sheet.type!=='confirmReset')return;
   S=fresh();S.hint=3;ships.fill(null);floats.length=0;met=null;save();closeSheet();camTo={...HOME};toast('Neues Spiel gestartet')}
  else if(a==='fleet'){i=+i;const m=S.mines[i];if(m.f>=FMAX)return;const c=fleetCost(i);if(S.coins<c){sfx('err');return toast('Nicht genug Münzen')}S.coins-=c;m.f++;renderSheet(true);sfx('unlock');buzz(25);toast(`Mine ${i+1} hat jetzt ${m.f} Raumschiffe`)}
  else if(a==='bup'){const u=BUPS.find(x=>x.k===i),l=S.b[i];if(l>=u.max)return;const c=u.cost(l);if(S.coins<c){sfx('err');return toast('Nicht genug Münzen')}S.coins-=c;S.b[i]++;renderSheet(true);sfx('buy');buzz(12)}
