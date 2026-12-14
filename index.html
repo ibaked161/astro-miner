@@ -100,6 +100,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .stat{background:rgba(255,255,255,.06);border-radius:12px;padding:8px 10px}
 .stat span{display:block;font-size:12px;color:var(--mut)}
 .stat b{font-size:17px;font-weight:600}
+.ups{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
+.up{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border-radius:14px;padding:8px 8px 8px 10px}
+.up .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.07);flex:none}
+.up .ic svg{width:24px;height:24px}
+.ut{flex:1;display:flex;flex-direction:column}
+.ut b{font-size:16px;font-weight:600}.ut small{color:var(--mut);font-size:13px;font-weight:500}
+.ut span{font-size:13px;color:var(--mut)}
+.buy.sm{width:auto;min-width:96px;margin:0;padding:0 12px;flex:none}
 .note{background:rgba(255,176,46,.12);border:1px solid rgba(255,176,46,.35);color:#ffd9a0!important;border-radius:12px;padding:8px 10px}
 .acts{display:flex;flex-direction:column;gap:8px}
 .ghost{background:rgba(255,255,255,.08);border-radius:13px;min-height:44px;padding:0 16px;font-weight:600}
@@ -217,7 +225,7 @@ function camUpdate(dt){if(drag)return;
 const goTo=p=>{camTo=clampC({x:p.x,y:p.y+20})};
 function tap(x,y){for(const m of markers)if(Math.hypot(x-m.x,y-m.y)<24){goTo(mpos(m.i));return}
  const wx=x-W/2+cam.x,wy=y-vc+cam.y;
- for(let i=0;i<10;i++){const p=mpos(i);if(Math.hypot(wx-p.x,wy-p.y)<48){if(S.mines[i].u&&S.sel!==i){select(i,false)}else openSheet('mine',i);return}}
+ for(let i=0;i<10;i++){const p=mpos(i);if(Math.hypot(wx-p.x,wy-p.y)<48){if(S.mines[i].u)S.sel=i;openSheet('mine',i);return}}
  if(Math.hypot(wx,wy)<85)openSheet('base')}
 
 /* ---------- Zeichnen: Helfer ---------- */
@@ -363,6 +371,7 @@ $('bar').innerHTML=`<div id="selHd"><button class="nav" data-act="selPrev" aria-
 const cards={};UPS.forEach(u=>{const r=$('c-'+u.k);cards[u.k]={root:r,l:r.querySelector('.l'),v:r.querySelector('.v'),c:r.querySelector('.c'),b:r.querySelector('.buy')}});
 const setT=(el,v)=>{if(el._v!==v){el._v=v;el.textContent=v}};
 const valTxt=(k,i)=>k==='c'?cap(i)+' Einh.':k==='v'?Math.round(spd(i,false))+' m/s':fmtR(rate(i,false))+'/s';
+const valNext=(k,i)=>{const m=S.mines[i];m[k]++;const t=valTxt(k,i);m[k]--;return t};
 const owned=()=>S.mines.map((m,i)=>m.u?i:-1).filter(i=>i>=0);
 function select(i,fly){S.sel=i;pop($('selHd'));if(fly)goTo(mpos(i));toast(`Mine ${i+1} ausgewählt – unten verbessern`)}
 function hud(){setT($('coins'),fmt(S.coins));setT($('gems'),String(S.gems));setT($('ips'),fmtR(income())+'/s');
@@ -384,7 +393,7 @@ const SHEETS={
   if(!m.u){return head+`<p>Gesperrt. Hier wird ${r.n} abgebaut – ${fmt(VAL[i])} Münzen pro Einheit.</p><div class="stats">${stat('Wert pro Einheit',fmt(VAL[i]))}${stat('Entfernung zum Lager',Math.round(docks(i).d)+' m')}</div><div class="acts">`+
    (i===nl?btn('unlock',i,`${COIN} Freischalten · ${fmt(UNL[i])}`,S.coins>=UNL[i]):`<p>Schalte zuerst Mine ${nl+1} frei.</p>`)+`<button class="ghost" data-act="close">Schließen</button></div>`}
   const trip=2*docks(i).d/spd(i)+1,ship=cap(i)/trip,rt=rate(i),eff=Math.min(rt,ship)*VAL[i];
-  return head+`<p>Raumschiff: Kapazität Lv ${m.c}, Speed Lv ${m.v} · Bohrer Lv ${m.l}. Verbessern kannst du alles unten in der Leiste.</p><div class="stats">
+  return head+`<p>Eigenes Raumschiff und eigener Bohrer – Upgrades gelten nur für diese Mine.</p><div class="ups">${UPS.map(u=>{const c=upCost(u,i),nx=valNext(u.k,i);return`<div class="up"><div class="ic">${u.svg}</div><div class="ut"><b>${u.n} <small>Lv ${m[u.k]}</small></b><span>${valTxt(u.k,i)} → ${nx}</span></div>${btn('upM',i+':'+u.k,`${COIN}${fmt(c)}`,S.coins>=c,'buy sm')}</div>`}).join('')}</div><div class="stats">
    ${stat('Wert pro Einheit',fmt(VAL[i]))}${stat('Abbau',fmtR(rt)+' /s')}${stat('Vorrat an der Mine',Math.floor(m.s)+' / '+stockMax(i))}${stat('Flugzeit hin & zurück',dur(trip))}${stat('Raumschiff schafft',fmtR(ship)+' /s')}${stat('Ertrag',fmtR(eff)+' Münzen/s')}</div>
    <p class="note">${rt>ship?'Das Raumschiff ist der Engpass – verbessere seine Kapazität oder seinen Speed.':'Der Bohrer ist der Engpass – verbessere den Bohrer.'}</p>
    <div class="acts"><button class="ghost" data-act="close">Schließen</button></div>`},
@@ -396,15 +405,28 @@ const SHEETS={
  settings(){return`<div class="hd"><i style="background:#cfc8ff"></i><h2>Einstellungen</h2></div><p>Dein Fortschritt wird automatisch auf diesem Gerät gespeichert. Auch wenn das Spiel geschlossen ist, arbeiten deine Minen weiter (bis zu 8 Stunden).</p><div class="acts">
    <button class="danger" data-act="reset">${resetArm?'Wirklich alles löschen? Nochmal tippen':'Fortschritt zurücksetzen'}</button><button class="ghost" data-act="close">Schließen</button></div>`},
  welcome(o){return`<div class="hd"><i style="background:#ffd23c"></i><h2>Willkommen zurück!</h2></div><p>Deine Raumschiffe waren ${dur(o.el)} lang fleißig${o.capped?' (max. 8 Stunden)':''}.</p><div class="stats">${stat('Gesammelt',fmt(o.g)+' Münzen')}${stat('Einkommen',fmtR(income(false))+' /s')}</div><div class="acts"><button class="buy" data-act="close">Einsammeln</button></div>`}};
-function openSheet(type,i){sheet={type,i};resetArm=false;renderSheet(true);$('sheetWrap').hidden=false}
+function openSheet(type,i){sheet={type,i};resetArm=false;$('sheet').innerHTML='';sig='';renderSheet(true);$('sheetWrap').hidden=false}
 function closeSheet(){sheet=null;$('sheetWrap').hidden=true}
-function renderSheet(force){if(!sheet)return;const h=SHEETS[sheet.type](sheet.i);if(force||h!==sig){sig=h;$('sheet').innerHTML=h}}
+/* Fenster aktualisieren, ohne Knöpfe neu zu erzeugen: nur geänderte Texte/Attribute anpassen */
+function morph(a,b){if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName){a.replaceWith(b.cloneNode(true));return}
+ if(a.nodeType===3){if(a.nodeValue!==b.nodeValue)a.nodeValue=b.nodeValue;return}
+ if(a.nodeType!==1)return;
+ for(const at of [...a.attributes])if(!b.hasAttribute(at.name))a.removeAttribute(at.name);
+ for(const at of [...b.attributes])if(a.getAttribute(at.name)!==at.value)a.setAttribute(at.name,at.value);
+ const ac=[...a.childNodes],bc=[...b.childNodes];
+ if(ac.length!==bc.length){a.innerHTML=b.innerHTML;return}
+ ac.forEach((n,k)=>morph(n,bc[k]))}
+function renderSheet(force){if(!sheet)return;const h=SHEETS[sheet.type](sheet.i);if(h===sig&&!force)return;sig=h;const el=$('sheet');
+ if(force&&!el.childNodes.length){el.innerHTML=h;return}
+ const t=document.createElement('div');t.innerHTML=h;
+ if(el.childNodes.length!==t.childNodes.length)el.innerHTML=h;else[...el.childNodes].forEach((n,k)=>morph(n,t.childNodes[k]))}
 $('sheetWrap').addEventListener('pointerdown',e=>{if(e.target.id==='sheetWrap')closeSheet()});
 
 function act(a,i){const n=nextLocked();
  if(a==='up'){const u=UPS.find(x=>x.k===i),si=S.sel,c=upCost(u,si);if(S.coins<c)return toast('Nicht genug Münzen');S.coins-=c;S.mines[si][i]++;pop(cards[i].root)}
  else if(a==='selPrev'||a==='selNext'){const o=owned(),k=o.indexOf(S.sel),j=o[(k+(a==='selNext'?1:o.length-1))%o.length];select(j,true)}
  else if(a==='selInfo')openSheet('mine',S.sel);
+ else if(a==='upM'){const[mi,k]=i.split(':'),j=+mi,u=UPS.find(x=>x.k===k),c=upCost(u,j);if(S.coins<c)return toast('Nicht genug Münzen');S.coins-=c;S.mines[j][k]++;renderSheet(true);pop(cards[k].root)}
  else if(a==='unlock'){i=+i;if(i!==n)return;if(S.coins<UNL[i])return toast('Nicht genug Münzen');S.coins-=UNL[i];S.mines[i].u=1;S.sel=i;closeSheet();const p=mpos(i);float(p.x,p.y-40,'Freigeschaltet!','#3ee08a');toast(`Mine ${i+1} gehört dir – ein Raumschiff startet!`);save()}
  else if(a==='boost'){if(S.gems<10)return toast('Zu wenige Kristalle');S.gems-=10;S.boost=Math.max(Date.now(),S.boost)+180000;renderSheet(true);toast('2× Boost aktiv!')}
  else if(a==='trade'){const g=income(false)*120;if(S.gems<1||g<1)return toast('Zu wenige Kristalle');S.gems--;S.coins+=g;S.tot+=g;renderSheet(true)}
