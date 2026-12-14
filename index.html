@@ -65,6 +65,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 </button>
 
 <style>
+#selHd{grid-column:1/-1;display:flex;gap:6px;align-items:center}
+#selHd .nav{width:44px;height:40px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:24px;line-height:1;font-weight:700;flex:none}
+#selHd .who{flex:1;height:40px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;padding:0 10px;white-space:nowrap;overflow:hidden}
+#selHd .who small{color:var(--mut);font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 7px}
+#selDot{width:12px;height:12px;border-radius:4px;transform:rotate(45deg);flex:none}
 #bar{position:absolute;left:0;right:0;bottom:0;padding:22px 10px calc(env(safe-area-inset-bottom) + 10px);background:linear-gradient(rgba(10,6,30,0),rgba(10,6,30,.75) 28%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;z-index:2}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:9px 7px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
 .card .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.07)}
@@ -119,27 +124,29 @@ const MP=Array.from({length:10},(_,i)=>{const d=240+i*118,a=-.9+i*2.35;return[Ma
 const VAL=[1,3,8,20,50,130,330,850,2200,5600];
 const UNL=[0,120,720,4300,26000,155000,930000,5.6e6,3.4e7,2e8];
 const UPS=[
- {k:'cap',n:'Kapazität',base:30,g:1.6,c:'#4fc3ff',svg:'<svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4z" fill="#4fc3ff"/><path d="M3 7l9 4 9-4M12 11v10" stroke="#0d3a5a" stroke-width="1.6" fill="none"/></svg>'},
- {k:'spd',n:'Speed',base:40,g:1.65,c:'#ffd23c',svg:'<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="#ffd23c"/></svg>'},
- {k:'pow',n:'Abbaukraft',base:35,g:1.6,c:'#3ee08a',svg:'<svg viewBox="0 0 24 24"><path d="M2.5 9.5Q12 0 21.5 9.5Q12 4.5 2.5 9.5z" fill="#3ee08a"/><path d="M11 6.5h2l-.2 15.5h-1.6z" fill="#c98a3e"/></svg>'}];
+ {k:'c',n:'Kapazität',base:30,g:1.6,c:'#4fc3ff',svg:'<svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4z" fill="#4fc3ff"/><path d="M3 7l9 4 9-4M12 11v10" stroke="#0d3a5a" stroke-width="1.6" fill="none"/></svg>'},
+ {k:'v',n:'Speed',base:40,g:1.65,c:'#ffd23c',svg:'<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="#ffd23c"/></svg>'},
+ {k:'l',n:'Bohrer',base:35,g:1.6,c:'#3ee08a',svg:'<svg viewBox="0 0 24 24"><path d="M2.5 9.5Q12 0 21.5 9.5Q12 4.5 2.5 9.5z" fill="#3ee08a"/><path d="M11 6.5h2l-.2 15.5h-1.6z" fill="#c98a3e"/></svg>'}];
 const COIN='<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd23c"/><circle cx="12" cy="12" r="6.3" fill="none" stroke="#c98a00" stroke-width="2"/></svg>';
 const GEM='<svg class="i" viewBox="0 0 24 24"><path d="M12 2l8 8-8 12-8-12z" fill="#5fe3ff"/></svg>';
 
 /* ---------- Spielstand ---------- */
 const KEY='astroMiner.v1';
-const fresh=()=>({coins:0,gems:5,tot:0,up:{cap:1,spd:1,pow:1},mines:MP.map((_,i)=>({u:i?0:1,l:1,s:0})),t:Date.now(),boost:0,hint:0});
+const fresh=()=>({coins:0,gems:5,tot:0,sel:0,mines:MP.map((_,i)=>({u:i?0:1,l:1,c:1,v:1,s:0})),t:Date.now(),boost:0,hint:0});
 let S=fresh();
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.mines&&d.mines.length===10)S=Object.assign(fresh(),d)}catch(e){}
+/* alter Spielstand: globale Upgrades auf jede freigeschaltete Mine übertragen */
+if(S.up){const u=S.up;S.mines.forEach(m=>{if(m.u){m.c=m.c||u.cap||1;m.v=m.v||u.spd||1;m.l=Math.max(m.l||1,u.pow||1)}});delete S.up}
+S.mines.forEach(m=>{m.c=m.c||1;m.v=m.v||1;m.l=m.l||1});if(!S.mines[S.sel]||!S.mines[S.sel].u)S.sel=0;
 const save=()=>{S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 const boosted=()=>S.boost>Date.now();
-const cap=()=>Math.round(10*1.35**(S.up.cap-1));
-const spd=(b=boosted())=>90*1.12**(S.up.spd-1)*(b?2:1);
-const pow=(b=boosted())=>1.25**(S.up.pow-1)*(b?2:1);
-const rate=(i,b)=>pow(b)*(1+.3*(S.mines[i].l-1));
-const stockMax=()=>cap()*6;
-const upCost=u=>Math.round(u.base*u.g**(S.up[u.k]-1));
-const mineCost=i=>Math.round(Math.max(15*VAL[i],UNL[i]*.08)*1.5**(S.mines[i].l-1));
+/* Jede Mine hat eigene Level: c = Kapazität, v = Speed (Raumschiff), l = Bohrer (Abbau) */
+const cap=i=>Math.round(10*1.35**(S.mines[i].c-1));
+const spd=(i,b=boosted())=>90*1.12**(S.mines[i].v-1)*(b?2:1);
+const rate=(i,b=boosted())=>1.25**(S.mines[i].l-1)*(b?2:1);
+const stockMax=i=>cap(i)*6;
+const upCost=(u,i)=>Math.round(u.base*u.g**(S.mines[i][u.k]-1)*VAL[i]);
 const nextLocked=()=>S.mines.findIndex(m=>!m.u);
 
 function fmt(n){n=Math.floor(n);if(n<1000)return String(n);const e=Math.min(Math.floor(Math.log10(n)/3),5),v=n/10**(3*e);return v.toFixed(v<10?2:v<100?1:0).replace('.',',')+['','K','M','B','T','Q'][e]}
@@ -154,7 +161,7 @@ const BASE_PADS=[[-77,-9],[77,-9],[1,34]];
 const mpos=i=>({x:MP[i][0],y:MP[i][1]});
 function docks(i){const m=mpos(i),d=Math.hypot(m.x,m.y),ux=m.x/d,uy=m.y/d;
  const bp=BASE_PADS.reduce((a,p)=>Math.hypot(p[0]-m.x,p[1]-m.y)<Math.hypot(a[0]-m.x,a[1]-m.y)?p:a),pad=MINE_PAD[i],o={bx:bp[0],by:bp[1],mx:pad?m.x+pad[0]:m.x-ux*30,my:pad?m.y+pad[1]:m.y-uy*22};o.d=Math.hypot(o.mx-o.bx,o.my-o.by);return o}
-function income(b){let t=0;S.mines.forEach((m,i)=>{if(!m.u)return;const trip=2*docks(i).d/spd(b)+1;t+=Math.min(rate(i,b),cap()/trip)*VAL[i]});return t}
+function income(b){let t=0;S.mines.forEach((m,i)=>{if(!m.u)return;const trip=2*docks(i).d/spd(i,b)+1;t+=Math.min(rate(i,b),cap(i)/trip)*VAL[i]});return t}
 
 /* ---------- Welt-Deko ---------- */
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -179,8 +186,8 @@ const mkShip=i=>{const D=docks(i);return{x:D.bx,y:D.by,a:-PI/2,st:'out',t:0,c:0}
 const floats=[];
 const float=(x,y,t,c)=>floats.push({x,y,t,c,a:0});
 
-function step(dt){const sp=spd(),cp=cap(),mx=stockMax();
- S.mines.forEach((m,i)=>{if(!m.u)return;
+function step(dt){
+ S.mines.forEach((m,i)=>{if(!m.u)return;const sp=spd(i),cp=cap(i),mx=stockMax(i);
   m.s=Math.min(mx,m.s+rate(i)*dt);
   const s=ships[i]||(ships[i]=mkShip(i)),D=docks(i);
   if(s.st==='out'||s.st==='back'){const tx=s.st==='out'?D.mx:D.bx,ty=s.st==='out'?D.my:D.by,dx=tx-s.x,dy=ty-s.y,d=Math.hypot(dx,dy),mv=sp*dt;
@@ -210,7 +217,7 @@ function camUpdate(dt){if(drag)return;
 const goTo=p=>{camTo=clampC({x:p.x,y:p.y+20})};
 function tap(x,y){for(const m of markers)if(Math.hypot(x-m.x,y-m.y)<24){goTo(mpos(m.i));return}
  const wx=x-W/2+cam.x,wy=y-vc+cam.y;
- for(let i=0;i<10;i++){const p=mpos(i);if(Math.hypot(wx-p.x,wy-p.y)<48){openSheet('mine',i);return}}
+ for(let i=0;i<10;i++){const p=mpos(i);if(Math.hypot(wx-p.x,wy-p.y)<48){if(S.mines[i].u&&S.sel!==i){select(i,false)}else openSheet('mine',i);return}}
  if(Math.hypot(wx,wy)<85)openSheet('base')}
 
 /* ---------- Zeichnen: Helfer ---------- */
@@ -281,6 +288,7 @@ Object.entries(MINE_IMG).forEach(([k,src])=>{const im=new Image();im.onload=()=>
  mineArt[k]={im,dark:c}};im.src=src});
 
 function drawMine(i,T,nl){const m=S.mines[i],{x,y}=mpos(i),c=RES[i].c,u=m.u,art=mineArt[i];
+ if(u&&i===S.sel){ctx.save();ctx.setLineDash([10,8]);ctx.lineDashOffset=-T*18;ctx.lineWidth=3;ctx.strokeStyle='rgba(255,210,60,.85)';ell(x,y+12,art?72:52,art?34:26);ctx.stroke();ctx.restore()}
  if(u)glow(x,y,art?80:64,c,.3+.08*Math.sin(T*2+i));
  let ly=36;
  if(art){const w=124,h=w*art.im.height/art.im.width;ctx.drawImage(u?art.im:art.dark,x-w/2,y-h*.56,w,h);ly=58;
@@ -289,7 +297,7 @@ function drawMine(i,T,nl){const m=S.mines[i],{x,y}=mpos(i),c=RES[i].c,u=m.u,art=
   ctx.fillStyle=u?'#3a2f7c':'#272150';ell(x,y+4,39,18);ctx.fill();ctx.strokeStyle=u?hexA(c,.85):'rgba(160,150,210,.25)';ctx.lineWidth=2;ctx.stroke();
   drawRes(x,y,RES[i].k,u?c:'#59527f',u,T,i);if(u)drill(x+26,y,T*(2+m.l*.3))}
  if(u){tag(x,y+ly,'Mine '+(i+1),'rgba(15,9,40,.8)','#f3f0ff',hexA(c,.6));
-  const w=54,f=m.s/stockMax();rr(x-w/2,y+ly+14,w,6,3);ctx.fillStyle='rgba(0,0,0,.5)';ctx.fill();if(f>.02){rr(x-w/2,y+ly+14,Math.max(6,w*f),6,3);ctx.fillStyle=c;ctx.fill()}}
+  const w=54,f=m.s/stockMax(i);rr(x-w/2,y+ly+14,w,6,3);ctx.fillStyle='rgba(0,0,0,.5)';ctx.fill();if(f>.02){rr(x-w/2,y+ly+14,Math.max(6,w*f),6,3);ctx.fillStyle=c;ctx.fill()}}
  else{lock(x,y-(art?14:8));tag(x,y+ly-2,'Mine '+(i+1),'rgba(15,9,40,.7)','#b9b0e6');priceTag(x,y+ly+24,UNL[i],i===nl?(S.coins>=UNL[i]?2:1):0)}}
 
 function crate(x,y){ctx.fillStyle='#c98a3e';ctx.fillRect(x-6,y-6,12,12);ctx.strokeStyle='#6e4515';ctx.lineWidth=1.3;ctx.strokeRect(x-6,y-6,12,12);ctx.beginPath();ctx.moveTo(x-6,y-6);ctx.lineTo(x+6,y+6);ctx.moveTo(x+6,y-6);ctx.lineTo(x-6,y+6);ctx.stroke()}
@@ -351,12 +359,15 @@ function drawMarkers(ox,oy,nl,T){markers=[];const top=topH+28,bot=H-botH-28,l=26
   else{ctx.save();ctx.translate(x,y+1);ctx.scale(.75,.75);lock(0,0);ctx.restore()}}}
 
 /* ---------- Oberfläche ---------- */
-$('bar').innerHTML=UPS.map(u=>`<div class="card" id="c-${u.k}"><div class="ic">${u.svg}</div><h3>${u.n}</h3><div class="lv"><span class="l"></span> · <span class="v"></span></div><button class="buy" data-act="up" data-i="${u.k}" aria-label="${u.n} verbessern">${COIN}<span class="c"></span></button></div>`).join('');
+$('bar').innerHTML=`<div id="selHd"><button class="nav" data-act="selPrev" aria-label="Vorherige Mine">‹</button><button class="who" data-act="selInfo"><i id="selDot"></i><b id="selName"></b><small>Info</small></button><button class="nav" data-act="selNext" aria-label="Nächste Mine">›</button></div>`+UPS.map(u=>`<div class="card" id="c-${u.k}"><div class="ic">${u.svg}</div><h3>${u.n}</h3><div class="lv"><span class="l"></span> · <span class="v"></span></div><button class="buy" data-act="up" data-i="${u.k}" aria-label="${u.n} verbessern">${COIN}<span class="c"></span></button></div>`).join('');
 const cards={};UPS.forEach(u=>{const r=$('c-'+u.k);cards[u.k]={root:r,l:r.querySelector('.l'),v:r.querySelector('.v'),c:r.querySelector('.c'),b:r.querySelector('.buy')}});
 const setT=(el,v)=>{if(el._v!==v){el._v=v;el.textContent=v}};
-const valTxt=k=>k==='cap'?cap()+' Einh.':k==='spd'?Math.round(spd(false))+' m/s':'×'+pow(false).toFixed(2).replace('.',',');
+const valTxt=(k,i)=>k==='c'?cap(i)+' Einh.':k==='v'?Math.round(spd(i,false))+' m/s':fmtR(rate(i,false))+'/s';
+const owned=()=>S.mines.map((m,i)=>m.u?i:-1).filter(i=>i>=0);
+function select(i,fly){S.sel=i;pop($('selHd'));if(fly)goTo(mpos(i));toast(`Mine ${i+1} ausgewählt – unten verbessern`)}
 function hud(){setT($('coins'),fmt(S.coins));setT($('gems'),String(S.gems));setT($('ips'),fmtR(income())+'/s');
- UPS.forEach(u=>{const c=upCost(u),e=cards[u.k];setT(e.l,'Lv '+S.up[u.k]);setT(e.v,valTxt(u.k));setT(e.c,fmt(c));e.b.classList.toggle('no',S.coins<c)});
+ const si=S.sel;setT($('selName'),`Mine ${si+1} · ${RES[si].n}`);$('selDot').style.background=RES[si].c;
+ UPS.forEach(u=>{const c=upCost(u,si),e=cards[u.k];setT(e.l,'Lv '+S.mines[si][u.k]);setT(e.v,valTxt(u.k,si));setT(e.c,fmt(c));e.b.classList.toggle('no',S.coins<c)});
  const b=boosted();$('boost').hidden=!b;if(b){const r=Math.ceil((S.boost-Date.now())/1000);setT($('boostT'),Math.floor(r/60)+':'+String(r%60).padStart(2,'0'))}
 }
 
@@ -372,13 +383,13 @@ const SHEETS={
   const head=`<div class="hd"><i style="background:${r.c}"></i><h2>Mine ${i+1} · ${r.n}</h2></div>`;
   if(!m.u){return head+`<p>Gesperrt. Hier wird ${r.n} abgebaut – ${fmt(VAL[i])} Münzen pro Einheit.</p><div class="stats">${stat('Wert pro Einheit',fmt(VAL[i]))}${stat('Entfernung zum Lager',Math.round(docks(i).d)+' m')}</div><div class="acts">`+
    (i===nl?btn('unlock',i,`${COIN} Freischalten · ${fmt(UNL[i])}`,S.coins>=UNL[i]):`<p>Schalte zuerst Mine ${nl+1} frei.</p>`)+`<button class="ghost" data-act="close">Schließen</button></div>`}
-  const trip=2*docks(i).d/spd()+1,ship=cap()/trip,rt=rate(i),eff=Math.min(rt,ship)*VAL[i],c=mineCost(i);
-  return head+`<p>Bohrer-Level ${m.l}. Dein Raumschiff pendelt automatisch zwischen Mine und Lager.</p><div class="stats">
-   ${stat('Wert pro Einheit',fmt(VAL[i]))}${stat('Abbau',fmtR(rt)+' /s')}${stat('Vorrat an der Mine',Math.floor(m.s)+' / '+stockMax())}${stat('Flugzeit hin & zurück',dur(trip))}${stat('Raumschiff schafft',fmtR(ship)+' /s')}${stat('Ertrag',fmtR(eff)+' Münzen/s')}</div>
-   <p class="note">${rt>ship?'Das Raumschiff ist der Engpass – verbessere Kapazität oder Speed.':'Die Mine ist der Engpass – verbessere den Bohrer oder die Abbaukraft.'}</p>
-   <div class="acts">${btn('mineUp',i,`${COIN} Bohrer verbessern (+30 %) · ${fmt(c)}`,S.coins>=c)}<button class="ghost" data-act="close">Schließen</button></div>`},
+  const trip=2*docks(i).d/spd(i)+1,ship=cap(i)/trip,rt=rate(i),eff=Math.min(rt,ship)*VAL[i];
+  return head+`<p>Raumschiff: Kapazität Lv ${m.c}, Speed Lv ${m.v} · Bohrer Lv ${m.l}. Verbessern kannst du alles unten in der Leiste.</p><div class="stats">
+   ${stat('Wert pro Einheit',fmt(VAL[i]))}${stat('Abbau',fmtR(rt)+' /s')}${stat('Vorrat an der Mine',Math.floor(m.s)+' / '+stockMax(i))}${stat('Flugzeit hin & zurück',dur(trip))}${stat('Raumschiff schafft',fmtR(ship)+' /s')}${stat('Ertrag',fmtR(eff)+' Münzen/s')}</div>
+   <p class="note">${rt>ship?'Das Raumschiff ist der Engpass – verbessere seine Kapazität oder seinen Speed.':'Der Bohrer ist der Engpass – verbessere den Bohrer.'}</p>
+   <div class="acts"><button class="ghost" data-act="close">Schließen</button></div>`},
  base(){const n=S.mines.filter(m=>m.u).length;return`<div class="hd"><i style="background:#ffd23c"></i><h2>Lager</h2></div><p>Hier landen alle Ressourcen und werden sofort zu Münzen.</p><div class="stats">
-   ${stat('Einkommen',fmtR(income())+' /s')}${stat('Insgesamt verdient',fmt(S.tot))}${stat('Minen',n+' / 10')}${stat('Raumschiffe',n)}${stat('Kapazität',cap()+' Einh.')}${stat('Speed',Math.round(spd())+' m/s')}</div><div class="acts"><button class="ghost" data-act="close">Schließen</button></div>`},
+   ${stat('Einkommen',fmtR(income())+' /s')}${stat('Insgesamt verdient',fmt(S.tot))}${stat('Minen',n+' / 10')}${stat('Raumschiffe',n)}</div><div class="acts"><button class="ghost" data-act="close">Schließen</button></div>`},
  shop(){const b=boosted(),inc=income(false)*120;return`<div class="hd"><i style="background:#5fe3ff"></i><h2>Kristall-Shop</h2></div><p>Du hast ${S.gems} Kristalle. Bei jeder Lieferung gibt es eine kleine Chance auf einen neuen Kristall.</p><div class="acts">
    ${btn('boost',0,`${GEM} 2× Boost für 3 Minuten · 10`,S.gems>=10)}<p>${b?'Boost läuft – ein weiterer Kauf verlängert ihn.':'Verdoppelt Fluggeschwindigkeit und Abbau aller Minen.'}</p>
    ${btn('trade',0,`${GEM} 1 Kristall → ${fmt(inc)} Münzen`,S.gems>=1&&inc>=1)}<p>Entspricht 2 Minuten Einkommen.</p><button class="ghost" data-act="close">Schließen</button></div>`},
@@ -391,9 +402,10 @@ function renderSheet(force){if(!sheet)return;const h=SHEETS[sheet.type](sheet.i)
 $('sheetWrap').addEventListener('pointerdown',e=>{if(e.target.id==='sheetWrap')closeSheet()});
 
 function act(a,i){const n=nextLocked();
- if(a==='up'){const u=UPS.find(x=>x.k===i),c=upCost(u);if(S.coins<c)return toast('Nicht genug Münzen');S.coins-=c;S.up[i]++;pop(cards[i].root)}
- else if(a==='mineUp'){i=+i;const c=mineCost(i);if(S.coins<c)return toast('Nicht genug Münzen');S.coins-=c;S.mines[i].l++;renderSheet(true)}
- else if(a==='unlock'){i=+i;if(i!==n)return;if(S.coins<UNL[i])return toast('Nicht genug Münzen');S.coins-=UNL[i];S.mines[i].u=1;closeSheet();const p=mpos(i);float(p.x,p.y-40,'Freigeschaltet!','#3ee08a');toast(`Mine ${i+1} gehört dir – ein Raumschiff startet!`);save()}
+ if(a==='up'){const u=UPS.find(x=>x.k===i),si=S.sel,c=upCost(u,si);if(S.coins<c)return toast('Nicht genug Münzen');S.coins-=c;S.mines[si][i]++;pop(cards[i].root)}
+ else if(a==='selPrev'||a==='selNext'){const o=owned(),k=o.indexOf(S.sel),j=o[(k+(a==='selNext'?1:o.length-1))%o.length];select(j,true)}
+ else if(a==='selInfo')openSheet('mine',S.sel);
+ else if(a==='unlock'){i=+i;if(i!==n)return;if(S.coins<UNL[i])return toast('Nicht genug Münzen');S.coins-=UNL[i];S.mines[i].u=1;S.sel=i;closeSheet();const p=mpos(i);float(p.x,p.y-40,'Freigeschaltet!','#3ee08a');toast(`Mine ${i+1} gehört dir – ein Raumschiff startet!`);save()}
  else if(a==='boost'){if(S.gems<10)return toast('Zu wenige Kristalle');S.gems-=10;S.boost=Math.max(Date.now(),S.boost)+180000;renderSheet(true);toast('2× Boost aktiv!')}
  else if(a==='trade'){const g=income(false)*120;if(S.gems<1||g<1)return toast('Zu wenige Kristalle');S.gems--;S.coins+=g;S.tot+=g;renderSheet(true)}
  else if(a==='reset'){if(!resetArm){resetArm=true;renderSheet(true);setTimeout(()=>{resetArm=false;renderSheet()},4000);return}
@@ -406,7 +418,7 @@ app.addEventListener('click',e=>{if(e.detail!==0)return;const b=e.target.closest
 
 /* ---------- Offline-Fortschritt ---------- */
 function offline(){const raw=(Date.now()-S.t)/1000,el=Math.min(8*3600,raw);
- if(el>20){const g=income(false)*el;S.coins+=g;S.tot+=g;S.mines.forEach(m=>{if(m.u)m.s=stockMax()*.5});if(el>60&&g>=1)openSheet('welcome',{el,g,capped:raw>el})}
+ if(el>20){const g=income(false)*el;S.coins+=g;S.tot+=g;S.mines.forEach((m,i)=>{if(m.u)m.s=stockMax(i)*.5});if(el>60&&g>=1)openSheet('welcome',{el,g,capped:raw>el})}
  S.t=Date.now()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{offline();last=performance.now()}});
 window.addEventListener('pagehide',save);
@@ -415,7 +427,7 @@ window.addEventListener('resize',resize);
 
 /* ---------- Start ---------- */
 resize();offline();
-if((S.hint||0)<2){S.hint=2;setTimeout(()=>toast('Wische in alle Richtungen, um den Planeten zu erkunden'),600)}
+if((S.hint||0)<3){S.hint=3;setTimeout(()=>toast('Tippe auf eine Mine, um ihr Raumschiff und ihren Bohrer zu verbessern'),600)}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resize);
 let st=0;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;

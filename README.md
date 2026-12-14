@@ -15,11 +15,11 @@ Läuft komplett im Browser und ist fürs Handy im Hochformat gemacht. Du kannst 
 - **Erkunden:** Wische in alle Richtungen über die Planetenoberfläche. Das Lager steht in der Mitte, die Minen liegen spiralförmig drumherum.
 - **Abbauen:** Jede freigeschaltete Mine bekommt ein eigenes Raumschiff, das automatisch zwischen Mine und Lager pendelt.
 - **Freischalten:** 10 Minen mit immer wertvolleren Ressourcen – von Orangeerz bis Quantenkern. Pfeile am Bildschirmrand zeigen dir den Weg zu deinen Minen und zur nächsten, die du kaufen kannst.
-- **Verbessern:**
-  - **Kapazität** – mehr Ladung pro Flug
-  - **Speed** – schnellere Raumschiffe
-  - **Abbaukraft** – alle Minen bauen schneller ab
-  - **Bohrer** – tippe auf eine Mine, um sie einzeln zu verbessern. Das Spiel zeigt dir, ob gerade das Schiff oder die Mine der Engpass ist.
+- **Verbessern:** Jede Mine hat ihr eigenes Raumschiff und ihren eigenen Bohrer. Tippe eine Mine an (oder wechsle unten mit ‹ ›), dann verbesserst du in der Leiste genau diese Mine:
+  - **Kapazität** – mehr Ladung pro Flug für dieses Raumschiff
+  - **Speed** – dieses Raumschiff fliegt schneller
+  - **Bohrer** – diese Mine baut schneller ab
+  - Unter **Info** siehst du, ob gerade das Schiff oder der Bohrer der Engpass ist. Upgrades für wertvollere Minen kosten entsprechend mehr.
 - **Kristalle:** Gibt es mit etwas Glück bei Lieferungen. Tausche sie gegen einen 2×-Boost oder gegen Münzen.
 
 ## Spielstand
