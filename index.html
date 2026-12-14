@@ -127,7 +127,7 @@ const PI=Math.PI;
 const RES=[
  {n:'Orangeerz',c:'#ff9a3c',k:0},{n:'Blaukristall',c:'#4fc3ff',k:1},{n:'Smaragd',c:'#3ee08a',k:2},
  {n:'Amethyst',c:'#b47cff',k:1},{n:'Rubin',c:'#ff4f7b',k:2},{n:'Goldader',c:'#ffd23c',k:0},
- {n:'Plasmaquarz',c:'#5ff0ff',k:1},{n:'Sternenstahl',c:'#c8d4ff',k:0},{n:'Voidit',c:'#9b6bff',k:2},{n:'Quantenkern',c:'#ff7af5',k:1}];
+ {n:'Plasmaquarz',c:'#5ff0ff',k:1},{n:'Sternenstahl',c:'#c8d4ff',k:0},{n:'Voidit',c:'#4ee6d0',c2:'#ffcf4a',k:2},{n:'Quantenkern',c:'#ff7af5',k:1}];
 const MP=Array.from({length:10},(_,i)=>{const d=240+i*118,a=-.9+i*2.35;return[Math.round(Math.cos(a)*d),Math.round(Math.sin(a)*d*.9)]});
 const VAL=[1,3,8,20,50,130,330,850,2200,5600];
 const UNL=[0,120,720,4300,26000,155000,930000,5.6e6,3.4e7,2e8];
@@ -160,6 +160,7 @@ const nextLocked=()=>S.mines.findIndex(m=>!m.u);
 function fmt(n){n=Math.floor(n);if(n<1000)return String(n);const e=Math.min(Math.floor(Math.log10(n)/3),5),v=n/10**(3*e);return v.toFixed(v<10?2:v<100?1:0).replace('.',',')+['','K','M','B','T','Q'][e]}
 const fmtR=n=>n<10?n.toFixed(1).replace('.',','):fmt(n);
 function dur(s){s=Math.round(s);if(s<60)return s+' s';if(s<3600)return Math.floor(s/60)+' min '+(s%60)+' s';return Math.floor(s/3600)+' h '+Math.floor(s%3600/60)+' min'}
+const resBg=r=>r.c2?`linear-gradient(135deg,${r.c} 45%,${r.c2} 55%)`:r.c;
 const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`};
 
 /* ---------- Geometrie ---------- */
@@ -305,7 +306,7 @@ function drawMine(i,T,nl){const m=S.mines[i],{x,y}=mpos(i),c=RES[i].c,u=m.u,art=
   ctx.fillStyle=u?'#3a2f7c':'#272150';ell(x,y+4,39,18);ctx.fill();ctx.strokeStyle=u?hexA(c,.85):'rgba(160,150,210,.25)';ctx.lineWidth=2;ctx.stroke();
   drawRes(x,y,RES[i].k,u?c:'#59527f',u,T,i);if(u)drill(x+26,y,T*(2+m.l*.3))}
  if(u){tag(x,y+ly,'Mine '+(i+1),'rgba(15,9,40,.8)','#f3f0ff',hexA(c,.6));
-  const w=54,f=m.s/stockMax(i);rr(x-w/2,y+ly+14,w,6,3);ctx.fillStyle='rgba(0,0,0,.5)';ctx.fill();if(f>.02){rr(x-w/2,y+ly+14,Math.max(6,w*f),6,3);ctx.fillStyle=c;ctx.fill()}}
+  const w=54,f=m.s/stockMax(i);rr(x-w/2,y+ly+14,w,6,3);ctx.fillStyle='rgba(0,0,0,.5)';ctx.fill();if(f>.02){rr(x-w/2,y+ly+14,Math.max(6,w*f),6,3);if(RES[i].c2){const g=ctx.createLinearGradient(x-w/2,0,x+w/2,0);g.addColorStop(0,c);g.addColorStop(1,RES[i].c2);ctx.fillStyle=g}else ctx.fillStyle=c;ctx.fill()}}
  else{lock(x,y-(art?14:8));tag(x,y+ly-2,'Mine '+(i+1),'rgba(15,9,40,.7)','#b9b0e6');priceTag(x,y+ly+24,UNL[i],i===nl?(S.coins>=UNL[i]?2:1):0)}}
 
 function crate(x,y){ctx.fillStyle='#c98a3e';ctx.fillRect(x-6,y-6,12,12);ctx.strokeStyle='#6e4515';ctx.lineWidth=1.3;ctx.strokeRect(x-6,y-6,12,12);ctx.beginPath();ctx.moveTo(x-6,y-6);ctx.lineTo(x+6,y+6);ctx.moveTo(x+6,y-6);ctx.lineTo(x-6,y+6);ctx.stroke()}
@@ -337,7 +338,7 @@ function drawShip(s,i,T){const mv=s.st==='out'||s.st==='back',bob=mv?0:Math.sin(
  if(mv){const f=8+Math.random()*5;glow(0,fy+4,16,'#ffb02e',.45);ctx.fillStyle='#ffb02e';ctx.beginPath();ctx.moveTo(-5,fy);ctx.lineTo(5,fy);ctx.lineTo(0,fy+f+5);ctx.fill();ctx.fillStyle='#fff2a8';ctx.beginPath();ctx.moveTo(-2.5,fy);ctx.lineTo(2.5,fy);ctx.lineTo(0,fy+f);ctx.fill()}
  if(shipImg.complete&&shipImg.naturalWidth)ctx.drawImage(shipImg,-sw/2,-sh/2,sw,sh);
  else{ctx.fillStyle='#6c7bff';ctx.beginPath();ctx.moveTo(0,-4);ctx.lineTo(12,8);ctx.lineTo(0,5);ctx.lineTo(-12,8);ctx.closePath();ctx.fill();ctx.fillStyle='#eef0ff';ell(0,0,6.5,12);ctx.fill()}
- if(s.c){const c=RES[i].c;glow(0,sh/2+5,16,c,.6);rr(-6,sh/2-1,12,11,4);ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1.2;ctx.stroke();ctx.fillStyle='rgba(255,255,255,.45)';ctx.fillRect(-3.5,sh/2+1,3,3)}
+ if(s.c){const c=RES[i].c;glow(0,sh/2+5,16,c,.6);rr(-6,sh/2-1,12,11,4);if(RES[i].c2){const g=ctx.createLinearGradient(-6,0,6,0);g.addColorStop(0,c);g.addColorStop(1,RES[i].c2);ctx.fillStyle=g}else ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1.2;ctx.stroke();ctx.fillStyle='rgba(255,255,255,.45)';ctx.fillRect(-3.5,sh/2+1,3,3)}
  ctx.restore()}
 
 let T=0,last=performance.now();
@@ -375,7 +376,7 @@ const valNext=(k,i)=>{const m=S.mines[i];m[k]++;const t=valTxt(k,i);m[k]--;retur
 const owned=()=>S.mines.map((m,i)=>m.u?i:-1).filter(i=>i>=0);
 function select(i,fly){S.sel=i;pop($('selHd'));if(fly)goTo(mpos(i));toast(`Mine ${i+1} ausgewählt – unten verbessern`)}
 function hud(){setT($('coins'),fmt(S.coins));setT($('gems'),String(S.gems));setT($('ips'),fmtR(income())+'/s');
- const si=S.sel;setT($('selName'),`Mine ${si+1} · ${RES[si].n}`);$('selDot').style.background=RES[si].c;
+ const si=S.sel;setT($('selName'),`Mine ${si+1} · ${RES[si].n}`);$('selDot').style.background=resBg(RES[si]);
  UPS.forEach(u=>{const c=upCost(u,si),e=cards[u.k];setT(e.l,'Lv '+S.mines[si][u.k]);setT(e.v,valTxt(u.k,si));setT(e.c,fmt(c));e.b.classList.toggle('no',S.coins<c)});
  const b=boosted();$('boost').hidden=!b;if(b){const r=Math.ceil((S.boost-Date.now())/1000);setT($('boostT'),Math.floor(r/60)+':'+String(r%60).padStart(2,'0'))}
 }
@@ -389,7 +390,7 @@ const stat=(l,v)=>`<div class="stat"><span>${l}</span><b>${v}</b></div>`;
 const btn=(act,i,txt,ok,cls='buy')=>`<button class="${cls}${ok?'':' no'}" data-act="${act}" data-i="${i}">${txt}</button>`;
 const SHEETS={
  mine(i){const m=S.mines[i],r=RES[i],nl=nextLocked();
-  const head=`<div class="hd"><i style="background:${r.c}"></i><h2>Mine ${i+1} · ${r.n}</h2></div>`;
+  const head=`<div class="hd"><i style="background:${resBg(r)}"></i><h2>Mine ${i+1} · ${r.n}</h2></div>`;
   if(!m.u){return head+`<p>Gesperrt. Hier wird ${r.n} abgebaut – ${fmt(VAL[i])} Münzen pro Einheit.</p><div class="stats">${stat('Wert pro Einheit',fmt(VAL[i]))}${stat('Entfernung zum Lager',Math.round(docks(i).d)+' m')}</div><div class="acts">`+
    (i===nl?btn('unlock',i,`${COIN} Freischalten · ${fmt(UNL[i])}`,S.coins>=UNL[i]):`<p>Schalte zuerst Mine ${nl+1} frei.</p>`)+`<button class="ghost" data-act="close">Schließen</button></div>`}
   const trip=2*docks(i).d/spd(i)+1,ship=cap(i)/trip,rt=rate(i),eff=Math.min(rt,ship)*VAL[i];
