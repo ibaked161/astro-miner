@@ -31,11 +31,13 @@ svg.i{width:22px;height:22px;flex:none;display:block}
    Dann den Abstand oben aus der fehlenden Höhe berechnen; unten deckt der Streifen den Home-Balken ab. */
 (function(){function fit(){try{var d=document.documentElement,m=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'),tr=m&&m.content==='black-translucent',
  st=navigator.standalone||matchMedia('(display-mode: standalone)').matches,gap=screen.height-innerHeight;
- if(tr&&st&&innerHeight>innerWidth&&gap>20&&gap<screen.height/4){d.style.setProperty('--sat',gap+'px');d.style.setProperty('--sab','0px')}else{d.style.removeProperty('--sat');d.style.removeProperty('--sab')}}catch(e){}}
+ if(tr&&st&&innerHeight>innerWidth&&gap>20&&gap<screen.height/4){d.style.setProperty('--sat',gap+'px');d.style.setProperty('--fullH',screen.height+'px');d.classList.add('tall')}else{d.style.removeProperty('--sat');d.style.removeProperty('--fullH');d.classList.remove('tall')}scrollTo(0,0)}catch(e){}}
  fit();addEventListener('resize',fit);addEventListener('orientationchange',fit)})();
 </script>
 <style>
 #app{position:fixed;top:0;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;overflow:hidden;background:#120a30}
+html.tall,html.tall body{height:auto;overflow:visible}
+html.tall #app{position:relative;top:auto;bottom:auto;left:auto;right:auto;height:var(--fullH)}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #top{position:absolute;left:0;right:0;top:0;padding:calc(max(var(--sat,0px),env(safe-area-inset-top)) + 10px) 10px 8px;display:flex;gap:8px;align-items:center;pointer-events:none;z-index:2}
 #top>*{pointer-events:auto}
@@ -83,7 +85,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #selHd .who{flex:1;height:40px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;padding:0 10px;white-space:nowrap;overflow:hidden}
 #selHd .who small{color:var(--mut);font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 7px}
 #selDot{width:12px;height:12px;border-radius:4px;transform:rotate(45deg);flex:none}
-#bar{position:absolute;left:0;right:0;bottom:0;padding:22px 10px calc(var(--sab,env(safe-area-inset-bottom)) + 16px);background:linear-gradient(rgba(10,6,30,0),rgba(10,6,30,.82) 26%,#0a061e 78%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;z-index:2}
+#bar{position:absolute;left:0;right:0;bottom:0;padding:22px 10px calc(var(--sab,env(safe-area-inset-bottom)) + 16px);background:linear-gradient(rgba(10,6,30,0),rgba(10,6,30,.75) 28%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;z-index:2}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:9px 7px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
 .card .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.07)}
 .card .ic svg{width:26px;height:26px}
