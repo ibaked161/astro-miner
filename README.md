@@ -47,7 +47,7 @@ Läuft komplett im Browser und ist fürs Handy im Hochformat gemacht. Du kannst 
 
 | Datei | Inhalt |
 |---|---|
-| `index.html` | Das komplette Spiel (HTML, CSS, JavaScript und Raumschiff-Grafik in einer Datei) |
+| `index.html` | Das komplette Spiel (HTML, CSS, JavaScript und alle Grafiken in einer Datei) |
 | `manifest.webmanifest` | App-Infos für „Zum Home-Bildschirm“ |
 | `icon-*.png` | App-Icons |
 
