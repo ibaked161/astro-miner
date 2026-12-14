@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Astro Miner</title>
 <meta name="claude:search" content="Ein Idle-Mining-Spiel fürs Handy im Hochformat: Auf einem Alien-Planeten fliegen kleine Raumschiffe Erze und Kristalle von zehn Minen zu einem Lager in der Mitte. Man verdient Münzen, schaltet neue Minen frei und verbessert Kapazität, Speed und Abbaukraft. Bunte 2D-Cartoon-Welt mit scrollbarer Planetenoberfläche, Weltraumhintergrund und Offline-Fortschritt. Ein Idle-Tycoon- bzw. Space-Mining-Clicker.">
-<meta name="theme-color" content="#140c33">
+<meta name="theme-color" content="#0d0826">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Astro Miner">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -26,29 +26,21 @@ svg.i{width:22px;height:22px;flex:none;display:block}
 </style>
 </head>
 <body>
-<script>
-/* iOS-Home-Bildschirm: Liegt das Spiel unter der Statusleiste statt dahinter, keinen zusätzlichen Platz oben reservieren */
-/* iOS-Home-Bildschirm: Das Spiel liegt hinter der Statusleiste, iOS meldet aber eine zu kleine Höhe – dann die volle Bildschirmhöhe nutzen */
-/* iOS-Home-Bildschirm meldet manchmal eine zu kleine Höhe. Das Spiel bleibt IMMER innerhalb dieser Höhe
-   (sonst landen Tipps an der falschen Stelle); der Streifen darunter deckt dann schon den Home-Balken ab. */
-(function(){function fit(){try{var d=document.documentElement,st=navigator.standalone||matchMedia('(display-mode: standalone)').matches,gap=screen.height-innerHeight;
- if(st&&innerHeight>innerWidth&&gap>20&&gap<screen.height/4){d.style.setProperty('--sab','0px');d.style.setProperty('--sat',gap+'px')}else{d.style.removeProperty('--sab');d.style.removeProperty('--sat')}scrollTo(0,0)}catch(e){}}fit();addEventListener('resize',fit);addEventListener('orientationchange',fit)})();
-</script>
 <style>
 #app{position:fixed;top:0;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;overflow:hidden;background:#120a30}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#top{position:absolute;left:0;right:0;top:0;padding:calc(max(var(--sat,0px),env(safe-area-inset-top)) + 10px) 10px 8px;display:flex;gap:8px;align-items:center;pointer-events:none;z-index:2}
+#top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 10px 8px;display:flex;gap:8px;align-items:center;pointer-events:none;z-index:2}
 #top>*{pointer-events:auto}
 .pill{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 8px;height:42px}
 #coinPill{flex:1}
 .pill b{font-size:19px;font-weight:700;white-space:nowrap}
 .pill small{color:var(--mut);font-size:12px;margin-left:auto;white-space:nowrap}
 .plus{width:32px;height:32px;border-radius:50%;background:var(--ok);color:#0b2a18;font-weight:700;font-size:22px;line-height:1;display:grid;place-items:center;flex:none;box-shadow:0 2px 0 #1d8a52}
-.icon.side{position:absolute;right:10px;top:calc(max(var(--sat,0px),env(safe-area-inset-top)) + 62px);z-index:2}
+.icon.side{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 62px);z-index:2}
 .badge{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#ff4f7b;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 5px}
 .badge[hidden]{display:none}
 .icon{position:relative;width:42px;height:42px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;flex:none}
-#boost{position:absolute;left:10px;top:calc(max(var(--sat,0px),env(safe-area-inset-top)) + 60px);background:var(--go);color:#2a1600;font-weight:700;font-size:13px;padding:5px 10px;border-radius:999px;z-index:2}
+#boost{position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 60px);background:var(--go);color:#2a1600;font-weight:700;font-size:13px;padding:5px 10px;border-radius:999px;z-index:2}
 #boost[hidden]{display:none}
 .home{position:absolute;right:10px;bottom:calc(var(--barH) + 8px);z-index:2}
 </style>
@@ -83,7 +75,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #selHd .who{flex:1;height:40px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;padding:0 10px;white-space:nowrap;overflow:hidden}
 #selHd .who small{color:var(--mut);font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 7px}
 #selDot{width:12px;height:12px;border-radius:4px;transform:rotate(45deg);flex:none}
-#bar{position:absolute;left:0;right:0;bottom:0;padding:22px 10px calc(var(--sab,env(safe-area-inset-bottom)) + 16px);background:linear-gradient(rgba(10,6,30,0),rgba(10,6,30,.75) 28%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;z-index:2}
+#bar{position:absolute;left:0;right:0;bottom:0;padding:22px 10px calc(env(safe-area-inset-bottom) + 16px);background:linear-gradient(rgba(10,6,30,0),rgba(10,6,30,.75) 28%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;z-index:2}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:9px 7px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
 .card .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.07)}
 .card .ic svg{width:26px;height:26px}
@@ -103,7 +95,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #sheetWrap{position:absolute;inset:0;background:rgba(5,3,18,.55);display:flex;align-items:flex-end;z-index:5}
 #sheetWrap[hidden]{display:none}
-#sheet{touch-action:pan-y;width:100%;background:#1b1247;border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding:20px 16px calc(var(--sab,env(safe-area-inset-bottom)) + 16px);animation:up .22s ease-out;max-height:85%;overflow:auto}
+#sheet{touch-action:pan-y;width:100%;background:#1b1247;border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding:20px 16px calc(env(safe-area-inset-bottom) + 16px);animation:up .22s ease-out;max-height:85%;overflow:auto}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .hd{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .hd i{width:16px;height:16px;border-radius:5px;transform:rotate(45deg);flex:none}
