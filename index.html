@@ -27,24 +27,26 @@ svg.i{width:22px;height:22px;flex:none;display:block}
 <body>
 <script>
 /* iOS-Home-Bildschirm: Liegt das Spiel unter der Statusleiste statt dahinter, keinen zusätzlichen Platz oben reservieren */
-(function(){function fit(){try{var st=navigator.standalone||matchMedia('(display-mode: standalone)').matches,gap=screen.height-innerHeight,r=document.documentElement.style;
- if(st&&gap>20&&gap<screen.height/3){r.setProperty('--sat','0px')}else r.removeProperty('--sat')}catch(e){}}fit();addEventListener('resize',fit);addEventListener('orientationchange',fit)})();
+/* iOS-Home-Bildschirm: Das Spiel liegt hinter der Statusleiste, iOS meldet aber eine zu kleine Höhe – dann die volle Bildschirmhöhe nutzen */
+(function(){function fit(){try{var d=document.documentElement,st=navigator.standalone||matchMedia('(display-mode: standalone)').matches,port=innerHeight>innerWidth,gap=screen.height-innerHeight;
+ if(st&&port&&gap>20&&gap<screen.height/4){d.style.setProperty('--appH',screen.height+'px');d.classList.add('fullh')}else{d.style.removeProperty('--appH');d.classList.remove('fullh')}}catch(e){}}fit();addEventListener('resize',fit);addEventListener('orientationchange',fit)})();
 </script>
 <style>
 #app{position:fixed;top:0;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;overflow:hidden;background:#120a30}
+html.fullh #app{bottom:auto;height:var(--appH)}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#top{position:absolute;left:0;right:0;top:0;padding:calc(var(--sat,env(safe-area-inset-top)) + 10px) 10px 8px;display:flex;gap:8px;align-items:center;pointer-events:none;z-index:2}
+#top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 10px 8px;display:flex;gap:8px;align-items:center;pointer-events:none;z-index:2}
 #top>*{pointer-events:auto}
 .pill{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 8px;height:42px}
 #coinPill{flex:1}
 .pill b{font-size:19px;font-weight:700;white-space:nowrap}
 .pill small{color:var(--mut);font-size:12px;margin-left:auto;white-space:nowrap}
 .plus{width:32px;height:32px;border-radius:50%;background:var(--ok);color:#0b2a18;font-weight:700;font-size:22px;line-height:1;display:grid;place-items:center;flex:none;box-shadow:0 2px 0 #1d8a52}
-.icon.side{position:absolute;right:10px;top:calc(var(--sat,env(safe-area-inset-top)) + 62px);z-index:2}
+.icon.side{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 62px);z-index:2}
 .badge{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#ff4f7b;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 5px}
 .badge[hidden]{display:none}
 .icon{position:relative;width:42px;height:42px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;flex:none}
-#boost{position:absolute;left:10px;top:calc(var(--sat,env(safe-area-inset-top)) + 60px);background:var(--go);color:#2a1600;font-weight:700;font-size:13px;padding:5px 10px;border-radius:999px;z-index:2}
+#boost{position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 60px);background:var(--go);color:#2a1600;font-weight:700;font-size:13px;padding:5px 10px;border-radius:999px;z-index:2}
 #boost[hidden]{display:none}
 .home{position:absolute;right:10px;bottom:calc(var(--barH) + 8px);z-index:2}
 </style>
