@@ -31,6 +31,14 @@ Läuft komplett im Browser und ist fürs Handy im Hochformat gemacht. Du kannst 
 - **Meteoriten:** Ab und zu fliegt ein Meteorit übers Bild. Antippen bringt Münzen, einen kurzen 2×-Boost oder Kristalle.
 - **Erfolge 🏆:** 24 Ziele mit Kristall-Belohnung (Button oben rechts, die Zahl zeigt abholbare Belohnungen).
 - **Tagesbonus:** Jeden Tag Kristalle, die Belohnung steigt bis Tag 7.
+- **Aufträge:** Zeitlich begrenzte Lieferungen („Liefere 500 Smaragde in 10 Minuten“) – Belohnung: Kristalle und Münzen. Der aktuelle Auftrag steht oben links.
+- **Ereignisse:** Sonnensturm (60 s doppelte Einnahmen), Erzfund (Mine antippen für einen Bonus) und Asteroidenfelder, die eine Route blockieren, bis du sie zerstörst.
+- **Piloten:** Jede Mine kann einen Piloten für Kristalle bekommen (+25 % Speed, Kapazität oder Bohrer). Piloten bleiben auch auf neuen Planeten.
+- **Forschung:** Beim Planetenwechsel gibt es Sternenstaub. Damit erforschst du dauerhafte Boni wie Effizienz, Startkapital oder Kristallglück (im Lager). Auf dem letzten Planeten kannst du ihn neu besiedeln, um mehr Sternenstaub zu sammeln.
+- **Rangliste:** Tritt mit einem Namen bei und vergleiche dich mit anderen (Planet, dann verdiente Münzen). Braucht eine Internetverbindung.
+- **Raumschiff-Skins:** Farbvarianten für alle Schiffe im Kristall-Shop.
+- **Lager-Stufen:** Das Lager wächst ab 6 und 15 Minen.
+- **Statistik, Musik & Einführung:** Statistik und Musik-Schalter in den Einstellungen; neue Spieler bekommen eine kurze Einführung.
 - **Sound & Vibration:** In den Einstellungen an- und ausschaltbar (Vibration funktioniert nur unter Android).
 
 ## Spielstand
