@@ -12,7 +12,7 @@ Läuft komplett im Browser und ist fürs Handy im Hochformat gemacht. Du kannst 
 
 ## So funktioniert's
 
-- **Erkunden:** Wische in alle Richtungen über die Planetenoberfläche und zoome mit zwei Fingern etwas heraus oder wieder hinein. Das Lager steht in der Mitte, die Minen liegen spiralförmig drumherum.
+- **Erkunden:** Wische in alle Richtungen über die Planetenoberfläche und zoome mit zwei Fingern etwas heraus oder wieder hinein. Die Minen liegen bei jedem Spieler und jedem neuen Planeten in anderen Richtungen – ihre Entfernung zum Lager ist aber immer gleich, damit es fair bleibt. Das Lager steht in der Mitte, die Minen liegen spiralförmig drumherum.
 - **Abbauen:** Jede freigeschaltete Mine bekommt ein eigenes Raumschiff, das automatisch zwischen Mine und Lager pendelt.
 - **Freischalten:** 10 Minen mit immer wertvolleren Ressourcen – von Orangeerz bis Quantenkern. Pfeile am Bildschirmrand zeigen dir den Weg zu deinen Minen und zur nächsten, die du kaufen kannst.
 - **Verbessern:** Jede Mine hat ihr eigenes Raumschiff und ihren eigenen Bohrer. Tippe eine Mine an, dann öffnet sich ihr Fenster mit den Upgrades (oder nutze die Leiste unten und wechsle mit ‹ ›):

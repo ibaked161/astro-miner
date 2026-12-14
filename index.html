@@ -183,6 +183,11 @@ const RES=[
  {n:'Dunkelmaterie',c:'#6a4cff',k:2},{n:'Sternenstaub',c:'#ffe9a8',k:0},{n:'Chronit',c:'#44e0ff',k:2},{n:'Singularit',c:'#d36bff',k:1},{n:'Urkristall',c:'#f4f4ff',k:1}];
 const MMAX=20;
 const MP=Array.from({length:MMAX},(_,i)=>{const d=240+i*118,a=-.9+i*2.35;return[Math.round(Math.cos(a)*d),Math.round(Math.sin(a)*d*.9)]});
+/* Minen-Anordnung: feste Entfernung pro Mine (fair), zufällige Richtung. Gespeichert in S.lay, neu gewürfelt bei neuem Planeten/Neustart */
+const DEF_ANG=MP.map((_,i)=>-.9+i*2.35);
+function genLayout(){const A=[],P=[];for(let i=0;i<MMAX;i++){const d=240+i*118;let best=0,bd=-1;
+ for(let t=0;t<120;t++){const a=Math.random()*PI*2,x=Math.cos(a)*d,y=Math.sin(a)*d*.9,md=P.length?Math.min(...P.map(q=>Math.hypot(x-q[0],y-q[1]))):1e9;if(md>=230){best=a;bd=md;break}if(md>bd){bd=md;best=a}}
+ A.push(+best.toFixed(4));P.push([Math.cos(best)*d,Math.sin(best)*d*.9])}return A}
 const VAL=[1,3,8,20,50,130,330,850,2200,5600,14000,36000,92000,235000,6e5,1.5e6,3.9e6,1e7,2.6e7,6.6e7];
 const UNL=[0,120,720,4300,26000,155000,930000,5.6e6,3.4e7,2e8,1.2e9,7.2e9,4.3e10,2.6e11,1.55e12,9.3e12,5.6e13,3.4e14,2e15,1.2e16];
 const UPS=[
@@ -200,10 +205,11 @@ const PMAX=3,nMines=p=>10+5*Math.min(p,PMAX-1),cm=()=>3**(S?S.p:0);
 const freshMines=(n=10)=>Array.from({length:n},(_,i)=>({u:i?0:1,l:1,c:1,v:1,f:1,s:0}));
 const fresh=()=>({coins:0,gems:5,tot:0,sel:0,mines:freshMines(),t:Date.now(),boost:0,hint:0,p:0,b:{p:0,o:0},st:{u:0,met:0},ach:{},dl:{d:'',s:0},snd:1,vib:1});
 let S=fresh();
-try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.mines&&d.mines.length>=10)S=Object.assign(fresh(),d)}catch(e){}
+let hadSave=false;try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.mines&&d.mines.length>=10){S=Object.assign(fresh(),d);hadSave=true}}catch(e){}
+if(!hadSave)S.lay=genLayout();
 /* alter Spielstand: globale Upgrades auf jede freigeschaltete Mine übertragen */
 if(S.up){const u=S.up;S.mines.forEach(m=>{if(m.u){m.c=m.c||u.cap||1;m.v=m.v||u.spd||1;m.l=Math.max(m.l||1,u.pow||1)}});delete S.up}
-function migrate(){S.p=S.p||0;while(S.mines.length<nMines(S.p))S.mines.push({u:0,l:1,c:1,v:1,f:1,s:0});S.mines.forEach(m=>{m.c=m.c||1;m.v=m.v||1;m.l=m.l||1;m.f=m.f||1});if(!S.mines[S.sel]||!S.mines[S.sel].u)S.sel=0;
+function migrate(){S.p=S.p||0;if(!S.lay||S.lay.length!==MMAX)S.lay=DEF_ANG.slice();while(S.mines.length<nMines(S.p))S.mines.push({u:0,l:1,c:1,v:1,f:1,s:0});S.mines.forEach(m=>{m.c=m.c||1;m.v=m.v||1;m.l=m.l||1;m.f=m.f||1});if(!S.mines[S.sel]||!S.mines[S.sel].u)S.sel=0;
  S.b=S.b||{p:0,o:0};S.st=S.st||{u:0,met:0};S.ach=S.ach||{};S.dl=S.dl||{d:'',s:0};S.p=S.p||0;if(S.snd===undefined)S.snd=1;if(S.vib===undefined)S.vib=1}
 migrate();
 const save=()=>{S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -256,8 +262,10 @@ const DEC=[];
 const DR=mdist(MMAX)+10;
 for(let n=0;n<4600;n++){const rr0=Math.sqrt(rnd())*DR,aa=rnd()*PI*2,x=Math.cos(aa)*rr0,y=Math.sin(aa)*rr0,type=n<600?3:n<1650?0:n<3800?1:2,
  r=type===3?60+rnd()*80:type===0?10+rnd()*22:type===1?2+rnd()*5:3+rnd()*3;
- if(type!==3){if(Math.hypot(x,y)<105)continue;if(MP.some(p=>Math.hypot(x-p[0],y-p[1])<70))continue}
+ if(type!==3&&Math.hypot(x,y)<105)continue;
  DEC.push({x,y,type,r,h:rnd()})}
+let DECF=DEC;function filterDecor(){DECF=DEC.filter(d=>d.type===3||!MP.some(q=>Math.hypot(d.x-q[0],d.y-q[1])<70))}
+function applyLayout(){S.lay.forEach((a,i)=>{const d=240+i*118;MP[i][0]=Math.round(Math.cos(a)*d);MP[i][1]=Math.round(Math.sin(a)*d*.9)});HOME.x=MP[0][0]/2;HOME.y=MP[0][1]/2+20;filterDecor()}
 let terr=null,stars=[],rocks=[];
 function buildWorld(){terr=new Path2D();for(let k=0;k<=360;k++){const a=k/360*PI*2,r=PR+22*Math.sin(a*7)+12*Math.sin(a*13+1);k?terr.lineTo(Math.cos(a)*r,Math.sin(a)*r):terr.moveTo(r,0)}terr.closePath();
  let s=3;const r=()=>(s=(s*16807)%2147483647)/2147483647;
@@ -313,7 +321,7 @@ function hitMeteor(x,y){if(!met)return false;const p=toScreen(met.x,met.y);if(Ma
  float(met.x,met.y-20,txt,col);S.st.met++;met=null;sfx('met');buzz(30);return true}
 
 /* ---------- Kamera & Eingabe ---------- */
-const HOME={x:MP[0][0]/2,y:MP[0][1]/2+20};
+const HOME={x:0,y:0};
 let cam={...HOME},vel={x:0,y:0},drag=null,camTo=null,markers=[];
 const clampC=c=>{const d=Math.hypot(c.x,c.y);return d>CR?{x:c.x/d*CR,y:c.y/d*CR}:c};
 /* Zoom: 1 = maximal rein (Standard), bis 0,6 raus. Pinch mit zwei Fingern, am PC Strg+Mausrad/Trackpad */
@@ -393,7 +401,7 @@ function drawGround(V,T){ctx.save();ctx.translate(0,18);ctx.fillStyle='#150c38';
  const gi=S.p%PNAMES.length,own=groundPats[gi],groundPat=own||groundPats[0];
  if(groundPat){ctx.fillStyle=groundPat;ctx.fill(terr);ctx.fillStyle=`rgba(20,10,50,${own?(GROUND_DIM[gi]??.2):.18})`;ctx.fill(terr);const pt=own?null:PTINT[S.p%PTINT.length];if(pt){ctx.fillStyle=pt;ctx.fill(terr)}}else{ctx.fillStyle='#2b2162';ctx.fill(terr)}
  ctx.save();ctx.clip(terr);
- for(const d of DEC){if(groundPat&&d.type!==2)continue;if(d.y<V.y0-140||d.y>V.y1+140||d.x<V.x0-140||d.x>V.x1+140)continue;const x=d.x;
+ for(const d of DECF){if(groundPat&&d.type!==2)continue;if(d.y<V.y0-140||d.y>V.y1+140||d.x<V.x0-140||d.x>V.x1+140)continue;const x=d.x;
   if(d.type===3){ctx.fillStyle=d.h>.5?'rgba(130,100,240,.10)':'rgba(10,5,35,.16)';ell(x,d.y,d.r,d.r*.55);ctx.fill()}
   else if(d.type===0){ctx.fillStyle='rgba(12,6,38,.4)';ell(x,d.y,d.r,d.r*.55);ctx.fill();ctx.strokeStyle='rgba(190,170,255,.2)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,d.y,d.r,d.r*.55,0,PI*.05,PI*.95);ctx.stroke()}
   else if(d.type===1){ctx.fillStyle='#463a88';ell(x,d.y,d.r*1.3,d.r);ctx.fill();ctx.fillStyle='rgba(255,255,255,.15)';ell(x-d.r*.4,d.y-d.r*.3,d.r*.5,d.r*.3);ctx.fill()}
@@ -592,7 +600,7 @@ const SHEETS={
  settings(){const tg=(a,l,on)=>`<button class="tg" data-act="${a}">${l}<i class="${on?'on':''}">${on?'An':'Aus'}</i></button>`;return`<div class="hd"><i style="background:#cfc8ff"></i><h2>Einstellungen</h2></div><p>Planet ${pname(S.p)} · Bonus ×${fmtR(mult())}. Dein Fortschritt wird automatisch auf diesem Gerät gespeichert; deine Minen arbeiten offline bis zu ${offH()} Stunden weiter.</p><div class="acts">
    ${tg('snd','Sound',S.snd)}${tg('vib','Vibration (nur Android)',S.vib)}
    <div class="sec">Spielstand sichern</div><button class="ghost" data-act="export">Spielstand exportieren</button><button class="ghost" data-act="import">Spielstand importieren</button>
-   </div><button class="ghost" data-act="close" style="width:100%;margin-top:4px">Schließen</button><p style="text-align:center;font-size:13px;margin:10px 0 0">Version 3.2 · ${document.documentElement.classList.contains('tall')?'Vollbild':'Standard'}</p><div style="height:48px"></div><div class="sec">Gefahrenzone</div><button class="danger" data-act="askReset" style="width:100%;opacity:.85">Fortschritt zurücksetzen …</button>`},
+   </div><button class="ghost" data-act="close" style="width:100%;margin-top:4px">Schließen</button><p style="text-align:center;font-size:13px;margin:10px 0 0">Version 3.3 · ${document.documentElement.classList.contains('tall')?'Vollbild':'Standard'}</p><div style="height:48px"></div><div class="sec">Gefahrenzone</div><button class="danger" data-act="askReset" style="width:100%;opacity:.85">Fortschritt zurücksetzen …</button>`},
  confirmReset(){return`<div class="hd"><i style="background:#ff4f7b"></i><h2>Wirklich alles löschen?</h2></div><p>Münzen, Minen, Kristalle, Erfolge und Planeten werden unwiderruflich gelöscht. Tipp: Exportiere vorher deinen Spielstand.</p><div class="acts"><button class="buy" data-act="close">Abbrechen</button><div style="height:56px"></div><button class="danger" data-act="reset">Ja, alles löschen</button></div>`},
  backup(){return`<div class="hd"><i style="background:#3ee08a"></i><h2>Spielstand exportieren</h2></div><p>Kopiere diesen Code und bewahre ihn auf (z. B. in Notizen). Auf einem anderen Gerät kannst du ihn unter „Spielstand importieren“ einfügen.</p>
    <textarea id="expTxt" readonly>${exportCode()}</textarea><div class="acts" style="margin-top:10px"><button class="buy" data-act="copy">Code kopieren</button><button class="ghost" data-act="close">Schließen</button></div>`},
@@ -628,11 +636,11 @@ function act(a,i){const n=nextLocked();audio();
  else if(a==='trade'){const g=income(false)*120;if(S.gems<1||g<1)return toast('Zu wenige Kristalle');S.gems--;S.coins+=g;S.tot+=g;renderSheet(true)}
  else if(a==='askReset'){openSheet('confirmReset')}
  else if(a==='reset'){if(!sheet||sheet.type!=='confirmReset')return;
-  S=fresh();S.hint=3;setWorldSize();ships.fill(null);floats.length=0;met=null;save();closeSheet();camTo={...HOME};toast('Neues Spiel gestartet')}
+  S=fresh();S.hint=3;S.lay=genLayout();applyLayout();setWorldSize();ships.fill(null);floats.length=0;met=null;save();closeSheet();camTo={...HOME};toast('Neues Spiel gestartet')}
  else if(a==='fleet'){i=+i;const m=S.mines[i];if(m.f>=FMAX)return;const c=fleetCost(i);if(S.coins<c){sfx('err');return toast('Nicht genug Münzen')}S.coins-=c;m.f++;renderSheet(true);sfx('unlock');buzz(25);toast(`Mine ${i+1} hat jetzt ${m.f} Raumschiffe`)}
  else if(a==='bup'){const u=BUPS.find(x=>x.k===i),l=S.b[i];if(l>=u.max)return;const c=u.cost(l);if(S.coins<c){sfx('err');return toast('Nicht genug Münzen')}S.coins-=c;S.b[i]++;renderSheet(true);sfx('buy');buzz(12)}
  else if(a==='prestige'){if(nUnl()<S.mines.length||S.p>=PMAX-1)return;if(!prestArm){prestArm=true;renderSheet(true);setTimeout(()=>{prestArm=false;renderSheet()},5000);return}
-  const keep={gems:S.gems,tot:S.tot,p:S.p+1,st:S.st,ach:S.ach,dl:S.dl,snd:S.snd,vib:S.vib,z:S.z,hint:S.hint};S=Object.assign(fresh(),keep);S.mines=freshMines(nMines(S.p));setWorldSize();ships.fill(null);floats.length=0;met=null;prestArm=false;
+  const keep={gems:S.gems,tot:S.tot,p:S.p+1,st:S.st,ach:S.ach,dl:S.dl,snd:S.snd,vib:S.vib,z:S.z,hint:S.hint};S=Object.assign(fresh(),keep);S.mines=freshMines(nMines(S.p));S.lay=genLayout();applyLayout();setWorldSize();ships.fill(null);floats.length=0;met=null;prestArm=false;
   closeSheet();camTo={...HOME};save();sfx('planet');buzz(80);toast(`Willkommen auf Planet ${pname(S.p)} – Bonus ×${fmtR(pmult(S.p))}`)}
  else if(a==='claim'){const x=ACH.find(q=>q.id===i);if(!x||S.ach[i]||x.v()<x.t)return;S.ach[i]=1;S.gems+=x.g;renderSheet(true);sfx('gem');buzz(20);toast(`+${x.g} Kristalle`)}
  else if(a==='ach'){openSheet('ach')}
@@ -641,7 +649,7 @@ function act(a,i){const n=nextLocked();audio();
  else if(a==='export'){save();openSheet('backup')}
  else if(a==='import'){impMsg='';openSheet('importer')}
  else if(a==='copy'){const t=$('expTxt'),c=t?t.value:exportCode();const ok=()=>toast('Code kopiert');try{navigator.clipboard.writeText(c).then(ok,()=>{t.select();document.execCommand('copy');ok()})}catch(e){try{t.select();document.execCommand('copy');ok()}catch(_){toast('Bitte den Code markieren und kopieren')}}}
- else if(a==='doImport'){const t=$('impTxt');try{const d=importCode(t&&t.value);S=Object.assign(fresh(),d);migrate();setWorldSize();ships.fill(null);floats.length=0;met=null;zoom=Math.min(ZMAX,Math.max(ZMIN,+S.z||1));save();closeSheet();camTo={...HOME};toast('Spielstand geladen');sfx('unlock')}catch(e){impMsg='Der Code ist ungültig – bitte vollständig einfügen.';renderSheet(true)}}
+ else if(a==='doImport'){const t=$('impTxt');try{const d=importCode(t&&t.value);S=Object.assign(fresh(),d);migrate();applyLayout();setWorldSize();ships.fill(null);floats.length=0;met=null;zoom=Math.min(ZMAX,Math.max(ZMIN,+S.z||1));save();closeSheet();camTo={...HOME};toast('Spielstand geladen');sfx('unlock')}catch(e){impMsg='Der Code ist ungültig – bitte vollständig einfügen.';renderSheet(true)}}
  else if(a==='diag'){closeSheet();$('diag').hidden=false;dgUpdate()}
  else if(a==='close')closeSheet();
  else if(a==='shop'||a==='settings')openSheet(a);
@@ -680,7 +688,7 @@ setInterval(save,5000);
 window.addEventListener('resize',resize);
 
 /* ---------- Start ---------- */
-setWorldSize();resize();offline();checkDaily();
+applyLayout();cam={...HOME};setWorldSize();resize();offline();checkDaily();
 if((S.hint||0)<3){S.hint=3;setTimeout(()=>toast('Tippe auf eine Mine, um ihr Raumschiff und ihren Bohrer zu verbessern'),600)}
 else if((S.hint||0)<4){S.hint=4;setTimeout(()=>toast('Neu: mehr Raumschiffe, Erfolge 🏆, Meteoriten, Lager-Upgrades und neue Planeten!'),900)}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resize);
