@@ -25,10 +25,15 @@ svg.i{width:22px;height:22px;flex:none;display:block}
 </style>
 </head>
 <body>
+<script>
+/* iOS-Home-Bildschirm: Liegt das Spiel unter der Statusleiste statt dahinter, keinen zusätzlichen Platz oben reservieren */
+(function(){function fit(){try{var st=navigator.standalone||matchMedia('(display-mode: standalone)').matches,gap=screen.height-innerHeight,r=document.documentElement.style;
+ if(st&&gap>20&&gap<screen.height/3){r.setProperty('--sat','0px')}else r.removeProperty('--sat')}catch(e){}}fit();addEventListener('resize',fit);addEventListener('orientationchange',fit)})();
+</script>
 <style>
-#app{position:relative;height:100vh;height:100dvh;max-width:480px;margin:0 auto;overflow:hidden;background:#120a30}
+#app{position:fixed;top:0;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;overflow:hidden;background:#120a30}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 10px 8px;display:flex;gap:8px;align-items:center;pointer-events:none;z-index:2}
+#top{position:absolute;left:0;right:0;top:0;padding:calc(var(--sat,env(safe-area-inset-top)) + 10px) 10px 8px;display:flex;gap:8px;align-items:center;pointer-events:none;z-index:2}
 #top>*{pointer-events:auto}
 .pill{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 8px;height:42px}
 #coinPill{flex:1}
@@ -36,7 +41,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pill small{color:var(--mut);font-size:12px;margin-left:auto;white-space:nowrap}
 .plus{width:32px;height:32px;border-radius:50%;background:var(--ok);color:#0b2a18;font-weight:700;font-size:22px;line-height:1;display:grid;place-items:center;flex:none;box-shadow:0 2px 0 #1d8a52}
 .icon{width:42px;height:42px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;flex:none}
-#boost{position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 60px);background:var(--go);color:#2a1600;font-weight:700;font-size:13px;padding:5px 10px;border-radius:999px;z-index:2}
+#boost{position:absolute;left:10px;top:calc(var(--sat,env(safe-area-inset-top)) + 60px);background:var(--go);color:#2a1600;font-weight:700;font-size:13px;padding:5px 10px;border-radius:999px;z-index:2}
 #boost[hidden]{display:none}
 .home{position:absolute;right:10px;bottom:calc(var(--barH) + 8px);z-index:2}
 </style>
@@ -70,7 +75,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #selHd .who{flex:1;height:40px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;padding:0 10px;white-space:nowrap;overflow:hidden}
 #selHd .who small{color:var(--mut);font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 7px}
 #selDot{width:12px;height:12px;border-radius:4px;transform:rotate(45deg);flex:none}
-#bar{position:absolute;left:0;right:0;bottom:0;padding:22px 10px calc(env(safe-area-inset-bottom) + 10px);background:linear-gradient(rgba(10,6,30,0),rgba(10,6,30,.75) 28%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;z-index:2}
+#bar{position:absolute;left:0;right:0;bottom:0;padding:22px 10px calc(var(--sab,env(safe-area-inset-bottom)) + 16px);background:linear-gradient(rgba(10,6,30,0),rgba(10,6,30,.75) 28%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;z-index:2}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:9px 7px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
 .card .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.07)}
 .card .ic svg{width:26px;height:26px}
