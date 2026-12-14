@@ -137,6 +137,19 @@ textarea{width:100%;min-height:110px;font:16px/1.35 ui-monospace,Menlo,monospace
 .danger{background:#ff4f7b;color:#fff;border-radius:13px;min-height:44px;font-weight:700}
 </style>
 <div id="toast" role="status"></div>
+<style>
+#diag{position:fixed;inset:0;z-index:50;background:rgba(5,3,18,.72);color:#fff;font:13px/1.35 ui-monospace,Menlo,monospace;touch-action:none}
+#diag[hidden]{display:none}
+#dgInfo{position:absolute;left:12px;right:12px;top:120px;background:rgba(20,12,50,.95);border:1px solid #6c5fd0;border-radius:12px;padding:10px;white-space:pre-wrap}
+.dgT{position:absolute;left:50%;width:44px;height:44px;margin-left:-22px;border:3px solid #3ee08a;border-radius:50%;pointer-events:none}
+.dgT::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;background:#3ee08a;border-radius:50%}
+#dgDot{position:fixed;width:14px;height:14px;margin:-7px;border-radius:50%;background:#ff4f7b;box-shadow:0 0 0 3px #fff;pointer-events:none;display:none;z-index:51}
+#dgBtns{position:absolute;left:12px;right:12px;top:330px;display:flex;gap:8px}
+#dgBtns button{flex:1;min-height:44px;border-radius:12px;background:#ffb02e;color:#2a1600;font:700 14px system-ui}
+.dgLine{position:absolute;left:0;right:0;height:0;border-top:2px dashed #ff4f7b;pointer-events:none}
+</style>
+<div id="diag" hidden><div id="dgInfo"></div><div id="dgBtns"><button id="dgMode">Modus wechseln</button><button id="dgClose">Test beenden</button></div>
+<div class="dgT" style="top:80px"></div><div class="dgT" style="bottom:24px"></div><div class="dgLine" style="bottom:0"></div></div><div id="dgDot"></div>
 <div id="sheetWrap" hidden><div id="sheet" class="sh"></div></div>
 </div>
 
@@ -546,6 +559,7 @@ const SHEETS={
  settings(){const tg=(a,l,on)=>`<button class="tg" data-act="${a}">${l}<i class="${on?'on':''}">${on?'An':'Aus'}</i></button>`;return`<div class="hd"><i style="background:#cfc8ff"></i><h2>Einstellungen</h2></div><p>Planet ${pname(S.p)} · Bonus ×${fmtR(mult())}. Dein Fortschritt wird automatisch auf diesem Gerät gespeichert; deine Minen arbeiten offline bis zu ${offH()} Stunden weiter.</p><div class="acts">
    ${tg('snd','Sound',S.snd)}${tg('vib','Vibration (nur Android)',S.vib)}
    <div class="sec">Spielstand sichern</div><button class="ghost" data-act="export">Spielstand exportieren</button><button class="ghost" data-act="import">Spielstand importieren</button>
+   <div class="sec">Hilfe</div><button class="ghost" data-act="diag">Bildschirm-Test</button>
    </div><button class="ghost" data-act="close" style="width:100%;margin-top:4px">Schließen</button><div style="height:48px"></div><div class="sec">Gefahrenzone</div><button class="danger" data-act="askReset" style="width:100%;opacity:.85">Fortschritt zurücksetzen …</button>`},
  confirmReset(){return`<div class="hd"><i style="background:#ff4f7b"></i><h2>Wirklich alles löschen?</h2></div><p>Münzen, Minen, Kristalle, Erfolge und Planeten werden unwiderruflich gelöscht. Tipp: Exportiere vorher deinen Spielstand.</p><div class="acts"><button class="buy" data-act="close">Abbrechen</button><div style="height:56px"></div><button class="danger" data-act="reset">Ja, alles löschen</button></div>`},
  backup(){return`<div class="hd"><i style="background:#3ee08a"></i><h2>Spielstand exportieren</h2></div><p>Kopiere diesen Code und bewahre ihn auf (z. B. in Notizen). Auf einem anderen Gerät kannst du ihn unter „Spielstand importieren“ einfügen.</p>
@@ -596,12 +610,32 @@ function act(a,i){const n=nextLocked();audio();
  else if(a==='import'){impMsg='';openSheet('importer')}
  else if(a==='copy'){const t=$('expTxt'),c=t?t.value:exportCode();const ok=()=>toast('Code kopiert');try{navigator.clipboard.writeText(c).then(ok,()=>{t.select();document.execCommand('copy');ok()})}catch(e){try{t.select();document.execCommand('copy');ok()}catch(_){toast('Bitte den Code markieren und kopieren')}}}
  else if(a==='doImport'){const t=$('impTxt');try{const d=importCode(t&&t.value);S=Object.assign(fresh(),d);migrate();ships.fill(null);floats.length=0;met=null;zoom=Math.min(ZMAX,Math.max(ZMIN,+S.z||1));save();closeSheet();camTo={...HOME};toast('Spielstand geladen');sfx('unlock')}catch(e){impMsg='Der Code ist ungültig – bitte vollständig einfügen.';renderSheet(true)}}
+ else if(a==='diag'){closeSheet();$('diag').hidden=false;dgUpdate()}
  else if(a==='close')closeSheet();
  else if(a==='shop'||a==='settings')openSheet(a);
  else if(a==='home')camTo={...HOME};}
 /* Knöpfe reagieren auf den normalen Klick – unter iOS zuverlässig, auch in scrollbaren Fenstern */
 app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;e.preventDefault();act(b.dataset.act,b.dataset.i)});
 let sheetHold=false;$('sheet').addEventListener('pointerdown',()=>{sheetHold=true});addEventListener('pointerup',()=>{sheetHold=false});addEventListener('pointercancel',()=>{sheetHold=false});
+
+/* ---------- Bildschirm-Test: zeigt gemeldete Höhen und wo ein Tipp ankommt ---------- */
+let dgMode=0,dgTap='–';
+function probe(h){const d=document.createElement('div');d.style.cssText='position:absolute;visibility:hidden;height:'+h;document.body.appendChild(d);const v=d.offsetHeight;d.remove();return v}
+function dgUpdate(){const vv=window.visualViewport,a=$('app').getBoundingClientRect(),st=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+ $('dgInfo').textContent=`Modus: ${dgMode?'B – volle Bildschirmhöhe':'A – normal'}   Home-App: ${st?'ja':'nein'}
+screen: ${screen.width}×${screen.height}   innerHeight: ${innerHeight}
+clientHeight: ${document.documentElement.clientHeight}   scrollY: ${scrollY}
+visualViewport: h ${vv?Math.round(vv.height):'-'}  top ${vv?Math.round(vv.offsetTop):'-'}  pageTop ${vv?Math.round(vv.pageTop):'-'}
+vh ${probe('100vh')}  dvh ${probe('100dvh')}  lvh ${probe('100lvh')}  svh ${probe('100svh')}
+safe top ${probe('env(safe-area-inset-top)')}  bottom ${probe('env(safe-area-inset-bottom)')}
+Spielfläche: top ${Math.round(a.top)}  Höhe ${Math.round(a.height)}
+Letzter Tipp: ${dgTap}
+
+Tippe genau auf die Mitte der grünen Kreise. Der rote Punkt zeigt, wo dein Tipp ankommt.`}
+function dgSetMode(m){dgMode=m;const ap=$('app').style;if(m){ap.bottom='auto';ap.height=screen.height+'px'}else{ap.bottom='';ap.height=''}setTimeout(()=>{resize();dgUpdate()},120)}
+$('diag').addEventListener('pointerdown',e=>{const d=$('dgDot');d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';d.style.display='block';dgTap=Math.round(e.clientX)+', '+Math.round(e.clientY);dgUpdate()});
+$('dgMode').addEventListener('click',e=>{e.stopPropagation();dgSetMode(dgMode?0:1)});
+$('dgClose').addEventListener('click',e=>{e.stopPropagation();dgSetMode(0);$('diag').hidden=true;$('dgDot').style.display='none'});
 
 /* ---------- Offline-Fortschritt ---------- */
 function offline(){const raw=(Date.now()-S.t)/1000,el=Math.min(offH()*3600,raw);
