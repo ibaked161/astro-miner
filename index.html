@@ -243,7 +243,14 @@ let hadSave=false;try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d
 if(!hadSave){S.lay=genLayout();S.hint=5;S.tut=0}
 /* alter Spielstand: globale Upgrades auf jede freigeschaltete Mine übertragen */
 if(S.up){const u=S.up;S.mines.forEach(m=>{if(m.u){m.c=m.c||u.cap||1;m.v=m.v||u.spd||1;m.l=Math.max(m.l||1,u.pow||1)}});delete S.up}
-function migrate(){S.p=S.p||0;S.pe=S.pe||0;S.sd=S.sd||0;S.rs=S.rs||{};S.pil=S.pil||[];S.skin=S.skin||0;S.skins=S.skins||[0];if(S.mus===undefined)S.mus=0;if(S.ordCd===undefined)S.ordCd=0;if(S.ord===undefined)S.ord=null;if(S.tut===undefined)S.tut=1;if(S.lb===undefined)S.lb=null;
+/* Geladene Spielstände (Gerät, Import, Cloud) bereinigen: nur Zahlen, wo Zahlen hingehören – kein HTML kann ins Spiel gelangen */
+function clean(o,k){const ok=['wh','d','name','id','sec','code'];if(o===null||o===undefined)return null;if(Array.isArray(o))return o.slice(0,500).map(v=>clean(v,k));const t=typeof o;
+ if(t==='object'){const r={};for(const[kk,v]of Object.entries(o)){if(kk==='__proto__'||kk==='constructor'||kk==='prototype')continue;r[kk]=clean(v,kk)}return r}
+ if(t==='number')return Number.isFinite(o)?o:0;if(t==='boolean')return o;if(t==='string')return ok.includes(k)?o.slice(0,64):(Number(o)||0);return null}
+function migrate(){S=Object.assign(fresh(),clean(S));const okD=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d);if(S.dl&&!okD(S.dl.d))S.dl.d='';if(!okD(S.wh))S.wh='';
+ if(S.cl&&!(S.cl.code&&/^[A-Z2-9]{4}(-[A-Z2-9]{4}){3}$/.test(S.cl.code)))S.cl=null;if(S.lb&&!(S.lb.id&&/^[0-9a-f-]{36}$/i.test(S.lb.id)&&S.lb.sec&&S.lb.name))S.lb=null;
+ if(!Array.isArray(S.mines)||S.mines.length<10)S.mines=freshMines();S.skins=Array.isArray(S.skins)?S.skins.filter(x=>Number.isInteger(x)&&x>=0&&x<6):[0];if(!(S.skin>=0&&S.skin<6))S.skin=0;
+ S.p=S.p||0;S.pe=S.pe||0;S.sd=S.sd||0;S.rs=S.rs||{};S.pil=S.pil||[];S.skin=S.skin||0;S.skins=S.skins||[0];if(S.mus===undefined)S.mus=0;if(S.ordCd===undefined)S.ordCd=0;if(S.ord===undefined)S.ord=null;if(S.tut===undefined)S.tut=1;if(S.lb===undefined)S.lb=null;
  S.st=Object.assign({u:0,met:0,d:0,ord:0,ev:0,pt:0,pr:0,mc:[],ru:[],bars:0,pir:0,spin:0,stl:0},S.st||{});if(!S.st.ru)S.st.ru=[];S.rf=Object.assign({n:1,v:0,z:0,sl:[]},S.rf||{});S.ms=S.ms||{k:0,b:null};if(S.wh===undefined)S.wh='';S.dr=S.dr||0;S.df=S.df||0;if(S.cl===undefined)S.cl=null;if(!S.lay||S.lay.length!==MMAX)S.lay=DEF_ANG.slice();while(S.mines.length<nMines(S.p))S.mines.push({u:0,l:1,c:1,v:1,f:1,s:0});S.mines.forEach(m=>{m.c=m.c||1;m.v=m.v||1;m.l=m.l||1;m.f=m.f||1});if(!S.mines[S.sel]||!S.mines[S.sel].u)S.sel=0;
  S.b=S.b||{p:0,o:0};S.st=S.st||{u:0,met:0};S.ach=S.ach||{};S.dl=S.dl||{d:'',s:0};S.p=S.p||0;if(S.snd===undefined)S.snd=1;if(S.vib===undefined)S.vib=1}
 migrate();
@@ -773,7 +780,7 @@ async function cloudSave(quiet,keep){if(!S.cl||clBusy)return false;clBusy=true;l
 async function cloudOn(){if(S.cl)return;S.cl={code:clNewCode(),t:0};const ok=await cloudSave(false);if(!ok&&!S.cl.t){S.cl=null;renderSheet(true)}else save()}
 async function cloudLoad(){const el=$('clIn'),c=clNorm(el&&el.value);if(!c){clMsg='Bitte den 16-stelligen Code eingeben.';return renderSheet(true)}
  clBusy=true;clMsg='';renderSheet(true);try{const r=await rpc('am_cloud_load',{p_code:c});clBusy=false;if(!r||!r.data){clMsg='Zu diesem Code gibt es keinen Spielstand.';return renderSheet(true)}
-  clPend={code:c,data:r.data,t:r.updated};openSheet('cloudOk')}catch(e){clBusy=false;clMsg='Laden hat nicht geklappt – bist du online?';renderSheet(true)}}
+  clPend={code:c,data:clean(r.data),t:r.updated};openSheet('cloudOk')}catch(e){clBusy=false;clMsg='Laden hat nicht geklappt – bist du online?';renderSheet(true)}}
 function loadState(d){S=Object.assign(fresh(),d);migrate();applyLayout();setWorldSize();ships.fill(null);floats.length=0;met=null;ev=null;drones.length=0;zoom=Math.min(ZMAX,Math.max(ZMIN,+S.z||1));save();camTo={...HOME}}
 setInterval(()=>{if(S.cl&&!document.hidden&&navigator.onLine!==false&&Date.now()-clLast>180000)cloudSave(true)},30000);
 /* ---------- Tagesbonus ---------- */
@@ -883,7 +890,7 @@ const SHEETS={
  settings(){const tg=(a,l,on)=>`<button class="tg" data-act="${a}">${l}<i class="${on?'on':''}">${on?'An':'Aus'}</i></button>`;return`<div class="hd"><i style="background:#cfc8ff"></i><h2>Einstellungen</h2></div><p>Planet ${pname(S.p)} · Bonus ×${fmtR(mult())}. Dein Fortschritt wird automatisch auf diesem Gerät gespeichert; deine Minen arbeiten offline bis zu ${offH()} Stunden weiter.</p><div class="acts">
    ${tg('snd','Sound',S.snd)}${tg('vib','Vibration (nur Android)',S.vib)}${tg('mus','Musik',S.mus)}
    <button class="ghost" data-act="stats">Statistik</button><div class="sec">Spielstand sichern</div><button class="buy" data-act="cloud">Cloud-Speicher${S.cl?' · aktiv':''}</button><button class="ghost" data-act="export">Spielstand exportieren</button><button class="ghost" data-act="import">Spielstand importieren</button>
-   </div><button class="ghost" data-act="close" style="width:100%;margin-top:4px">Schließen</button><p style="text-align:center;font-size:13px;margin:10px 0 0">Version 5.0 · ${document.documentElement.classList.contains('tall')?'Vollbild':'Standard'}</p><div style="height:48px"></div><div class="sec">Gefahrenzone</div><button class="danger" data-act="askReset" style="width:100%;opacity:.85">Fortschritt zurücksetzen …</button>`},
+   </div><button class="ghost" data-act="close" style="width:100%;margin-top:4px">Schließen</button><p style="text-align:center;font-size:13px;margin:10px 0 0">Version 5.1 · ${document.documentElement.classList.contains('tall')?'Vollbild':'Standard'}</p><div style="height:48px"></div><div class="sec">Gefahrenzone</div><button class="danger" data-act="askReset" style="width:100%;opacity:.85">Fortschritt zurücksetzen …</button>`},
  confirmReset(){return`<div class="hd"><i style="background:#ff4f7b"></i><h2>Wirklich alles löschen?</h2></div><p>Münzen, Minen, Kristalle, Erfolge und Planeten werden unwiderruflich gelöscht. Tipp: Exportiere vorher deinen Spielstand.</p><div class="acts"><button class="buy" data-act="close">Abbrechen</button><div style="height:56px"></div><button class="danger" data-act="reset">Ja, alles löschen</button></div>`},
  backup(){return`<div class="hd"><i style="background:#3ee08a"></i><h2>Spielstand exportieren</h2></div><p>Kopiere diesen Code und bewahre ihn auf (z. B. in Notizen). Auf einem anderen Gerät kannst du ihn unter „Spielstand importieren“ einfügen.</p>
    <textarea id="expTxt" readonly>${exportCode()}</textarea><div class="acts" style="margin-top:10px"><button class="buy" data-act="copy">Code kopieren</button><button class="ghost" data-act="close">Schließen</button></div>`},
