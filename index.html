@@ -29,10 +29,13 @@ svg.i{width:22px;height:22px;flex:none;display:block}
 <script>
 /* iOS-Home-Bildschirm mit durchsichtiger Statusleiste: iOS meldet oben 0 Abstand und eine zu kleine Höhe.
    Dann den Abstand oben aus der fehlenden Höhe berechnen; unten deckt der Streifen den Home-Balken ab. */
-(function(){function fit(){try{var d=document.documentElement,m=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'),tr=m&&m.content==='black-translucent',
- st=navigator.standalone||matchMedia('(display-mode: standalone)').matches,gap=screen.height-innerHeight;
- if(tr&&st&&innerHeight>innerWidth&&gap>20&&gap<screen.height/4){d.style.setProperty('--sat',gap+'px');d.style.setProperty('--fullH',screen.height+'px');d.classList.add('tall')}else{d.style.removeProperty('--sat');d.style.removeProperty('--fullH');d.classList.remove('tall')}scrollTo(0,0)}catch(e){}}
- fit();addEventListener('resize',fit);addEventListener('orientationchange',fit)})();
+(function(){var last='';function fit(){try{var d=document.documentElement,m=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'),tr=m&&m.content==='black-translucent',
+ st=navigator.standalone||matchMedia('(display-mode: standalone)').matches,port=screen.height>screen.width,gap=screen.height-innerHeight,on=tr&&st&&port;
+ if(on){d.style.setProperty('--fullH',screen.height+'px');if(gap>20&&gap<screen.height/4)d.style.setProperty('--sat',gap+'px');d.classList.add('tall')}
+ else{d.style.removeProperty('--fullH');d.style.removeProperty('--sat');d.classList.remove('tall')}
+ var k=d.className+'|'+innerHeight;if(k!==last){last=k;scrollTo(0,0);if(window.__fitDone)dispatchEvent(new Event('resize'))}}catch(e){}}
+ fit();addEventListener('resize',fit);addEventListener('orientationchange',fit);addEventListener('pageshow',fit);addEventListener('load',function(){window.__fitDone=1;fit()});
+ [100,400,1000,2500].forEach(function(t){setTimeout(fit,t)})})();
 </script>
 <style>
 #app{position:fixed;top:0;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;overflow:hidden;background:#120a30}
@@ -566,7 +569,7 @@ const SHEETS={
  settings(){const tg=(a,l,on)=>`<button class="tg" data-act="${a}">${l}<i class="${on?'on':''}">${on?'An':'Aus'}</i></button>`;return`<div class="hd"><i style="background:#cfc8ff"></i><h2>Einstellungen</h2></div><p>Planet ${pname(S.p)} · Bonus ×${fmtR(mult())}. Dein Fortschritt wird automatisch auf diesem Gerät gespeichert; deine Minen arbeiten offline bis zu ${offH()} Stunden weiter.</p><div class="acts">
    ${tg('snd','Sound',S.snd)}${tg('vib','Vibration (nur Android)',S.vib)}
    <div class="sec">Spielstand sichern</div><button class="ghost" data-act="export">Spielstand exportieren</button><button class="ghost" data-act="import">Spielstand importieren</button>
-   </div><button class="ghost" data-act="close" style="width:100%;margin-top:4px">Schließen</button><p style="text-align:center;font-size:13px;margin:10px 0 0">Version 2.3 · ${document.documentElement.classList.contains('tall')?'Vollbild':'Standard'}</p><div style="height:48px"></div><div class="sec">Gefahrenzone</div><button class="danger" data-act="askReset" style="width:100%;opacity:.85">Fortschritt zurücksetzen …</button>`},
+   </div><button class="ghost" data-act="close" style="width:100%;margin-top:4px">Schließen</button><p style="text-align:center;font-size:13px;margin:10px 0 0">Version 2.4 · ${document.documentElement.classList.contains('tall')?'Vollbild':'Standard'}</p><div style="height:48px"></div><div class="sec">Gefahrenzone</div><button class="danger" data-act="askReset" style="width:100%;opacity:.85">Fortschritt zurücksetzen …</button>`},
  confirmReset(){return`<div class="hd"><i style="background:#ff4f7b"></i><h2>Wirklich alles löschen?</h2></div><p>Münzen, Minen, Kristalle, Erfolge und Planeten werden unwiderruflich gelöscht. Tipp: Exportiere vorher deinen Spielstand.</p><div class="acts"><button class="buy" data-act="close">Abbrechen</button><div style="height:56px"></div><button class="danger" data-act="reset">Ja, alles löschen</button></div>`},
  backup(){return`<div class="hd"><i style="background:#3ee08a"></i><h2>Spielstand exportieren</h2></div><p>Kopiere diesen Code und bewahre ihn auf (z. B. in Notizen). Auf einem anderen Gerät kannst du ihn unter „Spielstand importieren“ einfügen.</p>
    <textarea id="expTxt" readonly>${exportCode()}</textarea><div class="acts" style="margin-top:10px"><button class="buy" data-act="copy">Code kopieren</button><button class="ghost" data-act="close">Schließen</button></div>`},
