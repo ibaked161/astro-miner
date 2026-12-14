@@ -22,11 +22,23 @@ Läuft komplett im Browser und ist fürs Handy im Hochformat gemacht. Du kannst 
   - Unter **Info** siehst du, ob gerade das Schiff oder der Bohrer der Engpass ist. Upgrades für wertvollere Minen kosten entsprechend mehr.
 - **Kristalle:** Gibt es mit etwas Glück bei Lieferungen. Tausche sie gegen einen 2×-Boost oder gegen Münzen.
 
+## Mehr Features
+
+- **Flotte:** Jede Mine kann bis zu 3 Raumschiffe bekommen (im Minen-Fenster unter „Flotte“).
+- **Raumschiff-Stufen:** Mit steigender Kapazität und Speed wird das Schiff größer und bekommt stärkere Triebwerke (Stufe 1–3).
+- **Lager-Upgrades:** Tippe aufs Lager – dort verbesserst du den Verkaufspreis (+10 % pro Level) und das Offline-Limit (bis 24 Stunden).
+- **Neue Planeten:** Besitzt du alle 10 Minen, kannst du zum nächsten Planeten fliegen. Du startest von vorn, behältst aber Kristalle und Erfolge und bekommst dauerhaft ×1,5 auf alle Einnahmen – pro Planet.
+- **Meteoriten:** Ab und zu fliegt ein Meteorit übers Bild. Antippen bringt Münzen, einen kurzen 2×-Boost oder Kristalle.
+- **Erfolge 🏆:** 24 Ziele mit Kristall-Belohnung (Button oben rechts, die Zahl zeigt abholbare Belohnungen).
+- **Tagesbonus:** Jeden Tag Kristalle, die Belohnung steigt bis Tag 7.
+- **Sound & Vibration:** In den Einstellungen an- und ausschaltbar (Vibration funktioniert nur unter Android).
+
 ## Spielstand
 
 - Wird automatisch auf deinem Gerät gespeichert
-- **Offline-Fortschritt:** Deine Minen arbeiten weiter, während das Spiel geschlossen ist (bis zu 8 Stunden)
-- Unter ⚙ Einstellungen kannst du den Fortschritt zurücksetzen
+- **Offline-Fortschritt:** Deine Minen arbeiten weiter, während das Spiel geschlossen ist (8 Stunden, mit Lager-Upgrades bis 24 Stunden)
+- **Backup:** Unter ⚙ Einstellungen → „Spielstand exportieren“ bekommst du einen Code zum Kopieren. Mit „Spielstand importieren“ lädst du ihn auf einem anderen Gerät.
+- Unter ⚙ Einstellungen kannst du den Fortschritt auch zurücksetzen
 
 ## Ressourcen
 
